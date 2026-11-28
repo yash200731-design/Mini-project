@@ -78,8 +78,8 @@ export default function ProjectDetailPage() {
       setEditDesc(res.data.description || '')
       setEditTechStack(res.data.tech_stack || '')
     } catch (err) {
-      // 2. If backend is offline or unreachable, fallback directly to Supabase cloud
-      if (!err.response && supabase && user?.id) {
+      // 2. If backend is offline or 503 unconfigured, fallback directly to Supabase cloud
+      if ((!err.response || err.response?.status === 503) && supabase && user?.id) {
         try {
           const { data: projData, error: projErr } = await supabase
             .from('projects')
@@ -163,7 +163,7 @@ export default function ProjectDetailPage() {
       }))
       setIsEditing(false)
     } catch (err) {
-      if (!err.response && supabase && user?.id) {
+      if ((!err.response || err.response?.status === 503) && supabase && user?.id) {
         try {
           const formattedDesc = formatDescriptionWithTechStack(editDesc, editTechStack)
           const { data: updated, error: updateErr } = await supabase
@@ -210,7 +210,7 @@ export default function ProjectDetailPage() {
       })
       navigate('/dashboard', { replace: true })
     } catch (err) {
-      if (!err.response && supabase && user?.id) {
+      if ((!err.response || err.response?.status === 503) && supabase && user?.id) {
         try {
           // Remove docs from storage
           const { data: docs } = await supabase

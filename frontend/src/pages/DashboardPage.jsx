@@ -70,8 +70,8 @@ export default function DashboardPage() {
       })
       setProjects(res.data || [])
     } catch (err) {
-      // 2. If backend is offline or unreachable, fallback directly to Supabase cloud
-      if (!err.response && supabase && user?.id) {
+      // 2. If backend is offline, unreachable, or 503, fallback directly to Supabase cloud
+      if ((!err.response || err.response?.status === 503) && supabase && user?.id) {
         try {
           const { data: dbProjects, error: projErr } = await supabase
             .from('projects')
@@ -156,8 +156,8 @@ export default function DashboardPage() {
       setNewTechStack('')
       setShowCreateModal(false)
     } catch (err) {
-      // 2. If backend is offline or unreachable, fallback directly to Supabase cloud
-      if (!err.response && supabase && user?.id) {
+      // 2. If backend is offline, unreachable, or 503, fallback directly to Supabase cloud
+      if ((!err.response || err.response?.status === 503) && supabase && user?.id) {
         try {
           const formattedDesc = formatDescriptionWithTechStack(newDesc, newTechStack)
           const { data: inserted, error: insertErr } = await supabase
@@ -235,7 +235,7 @@ export default function DashboardPage() {
       )
       setEditingProject(null)
     } catch (err) {
-      if (!err.response && supabase && user?.id) {
+      if ((!err.response || err.response?.status === 503) && supabase && user?.id) {
         try {
           const formattedDesc = formatDescriptionWithTechStack(editDesc, editTechStack)
           const { data: updated, error: updateErr } = await supabase
@@ -288,7 +288,7 @@ export default function DashboardPage() {
       setProjects((prev) => prev.filter((p) => p.id !== projectToDelete.id))
       setProjectToDelete(null)
     } catch (err) {
-      if (!err.response && supabase && user?.id) {
+      if ((!err.response || err.response?.status === 503) && supabase && user?.id) {
         try {
           const { data: docs } = await supabase
             .from('documents')
