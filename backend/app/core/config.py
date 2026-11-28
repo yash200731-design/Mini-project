@@ -18,8 +18,8 @@ class Settings(BaseSettings):
 
     # Gemini AI & RAG Pipeline
     gemini_api_key: str = ""
-    gemini_embedding_model: str = "text-embedding-004"
-    gemini_chat_model: str = "gemini-1.5-flash"
+    gemini_embedding_model: str = "gemini-embedding-001"
+    gemini_chat_model: str = "gemini-3.5-flash-lite"
     embedding_dimension: int = 768
     chunk_size: int = 500
     chunk_overlap: int = 100

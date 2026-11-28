@@ -42,10 +42,12 @@ def get_embedding(text: str) -> list[float]:
         raise ValueError("Cannot generate embedding for empty text.")
 
     client = get_gemini_client()
+    config = types.EmbedContentConfig(output_dimensionality=settings.embedding_dimension)
     try:
         response = client.models.embed_content(
             model=settings.gemini_embedding_model,
             contents=cleaned,
+            config=config,
         )
         if not response.embeddings or not response.embeddings[0].values:
             raise GeminiServiceError("No embedding vector returned by Gemini API.")
@@ -67,6 +69,7 @@ def get_batch_embeddings(texts: list[str], batch_size: int = 50) -> list[list[fl
         return []
 
     client = get_gemini_client()
+    config = types.EmbedContentConfig(output_dimensionality=settings.embedding_dimension)
     all_embeddings: list[list[float]] = []
 
     for i in range(0, len(texts), batch_size):
@@ -78,6 +81,7 @@ def get_batch_embeddings(texts: list[str], batch_size: int = 50) -> list[list[fl
             response = client.models.embed_content(
                 model=settings.gemini_embedding_model,
                 contents=safe_batch,
+                config=config,
             )
             if not response.embeddings:
                 raise GeminiServiceError("Empty embedding batch returned.")
