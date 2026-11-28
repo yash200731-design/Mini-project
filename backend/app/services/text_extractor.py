@@ -56,3 +56,30 @@ def extract_text(filename: str, content: bytes) -> str:
         return extract_text_from_txt(content)
     else:
         raise TextExtractionError(f"Unsupported file format: {suffix}")
+
+
+def extract_pages_text(filename: str, content: bytes) -> list[tuple[int | None, str]]:
+    """
+    Extract text divided by page where applicable (e.g. PDF).
+    Returns a list of tuples: [(page_number, page_text), ...]
+    For non-paginated files (DOCX, TXT), page_number is 1.
+    """
+    suffix = Path(filename).suffix.lower()
+    if suffix == ".pdf":
+        try:
+            doc = pymupdf.open(stream=content, filetype="pdf")
+            pages: list[tuple[int | None, str]] = []
+            for idx, page in enumerate(doc):
+                text = page.get_text().strip()
+                if text:
+                    pages.append((idx + 1, text))
+            doc.close()
+            return pages
+        except Exception as exc:
+            raise TextExtractionError(f"Failed to extract pages from PDF: {exc}") from exc
+    elif suffix in (".docx", ".txt"):
+        full_text = extract_text(filename, content)
+        return [(1, full_text)] if full_text.strip() else []
+    else:
+        raise TextExtractionError(f"Unsupported file format: {suffix}")
+

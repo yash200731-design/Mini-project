@@ -160,14 +160,32 @@ async def upload_document(
                 detail="Failed to record document metadata in database.",
             )
         created = doc_res.data[0]
+        doc_id = str(created["id"])
+
+        # 6. Automatic chunking & embedding pipeline (Step 7)
+        chunks_count = 0
+        try:
+            from app.services.rag_service import index_document
+            chunks_count = index_document(
+                document_id=doc_id,
+                project_id=project_id,
+                user_id=current_user.id,
+                filename=safe_name,
+                file_bytes=content,
+            )
+        except Exception as exc:
+            # Do not abort upload if indexing encountered table or API error; status reflects current state
+            import logging
+            logging.getLogger(__name__).warning("Document indexing deferred/failed: %s", exc)
+
         return DocumentResponse(
-            id=str(created["id"]),
+            id=doc_id,
             user_id=str(created["user_id"]),
             project_id=str(created["project_id"]),
             filename=created["filename"],
             storage_path=created["storage_path"],
             file_type=created.get("file_type") or ext.lstrip(".").upper(),
-            status=created.get("status") or "uploaded",
+            status="indexed" if chunks_count > 0 else (created.get("status") or "processed"),
             created_at=created.get("created_at"),
             extracted_characters=len(extracted_text),
         )
@@ -351,3 +369,66 @@ def delete_document(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to delete document: {exc}",
         ) from exc
+
+
+@router.post("/api/documents/{document_id}/reindex")
+def reindex_document(
+    document_id: str,
+    current_user: AuthenticatedUser = Depends(get_current_user),
+):
+    """
+    Download a previously uploaded document from storage and run the chunking & embedding pipeline.
+    """
+    client = get_authenticated_supabase_client(current_user.access_token)
+    doc_res = (
+        client.table("documents")
+        .select("id, project_id, filename, storage_path")
+        .eq("id", document_id)
+        .eq("user_id", current_user.id)
+        .limit(1)
+        .execute()
+    )
+    if not doc_res.data:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Document not found or you do not have permission to reindex it.",
+        )
+    doc = doc_res.data[0]
+
+    admin_client = get_supabase_admin_client()
+    try:
+        file_bytes = admin_client.storage.from_(settings.storage_bucket).download(doc["storage_path"])
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=f"Failed to download document from storage: {exc}",
+        ) from exc
+
+    from app.services.rag_service import TableMissingError, index_document
+
+    try:
+        count = index_document(
+            document_id=doc["id"],
+            project_id=doc["project_id"],
+            user_id=current_user.id,
+            filename=doc["filename"],
+            file_bytes=file_bytes,
+        )
+        return {
+            "document_id": doc["id"],
+            "filename": doc["filename"],
+            "chunks_indexed": count,
+            "status": "indexed" if count > 0 else "empty",
+            "message": f"Successfully indexed {count} chunks.",
+        }
+    except TableMissingError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to reindex document: {exc}",
+        ) from exc
+

@@ -16,6 +16,14 @@ class Settings(BaseSettings):
     storage_bucket: str = "project-documents"
     frontend_url: str = "http://localhost:5173"
 
+    # Gemini AI & RAG Pipeline
+    gemini_api_key: str = ""
+    gemini_embedding_model: str = "text-embedding-004"
+    gemini_chat_model: str = "gemini-1.5-flash"
+    embedding_dimension: int = 768
+    chunk_size: int = 500
+    chunk_overlap: int = 100
+
     model_config = SettingsConfigDict(
         env_file=str(BACKEND_DIR / ".env"),
         env_file_encoding="utf-8",
@@ -27,6 +35,10 @@ class Settings(BaseSettings):
         return bool(
             self.supabase_url.strip() and self.supabase_publishable_key.strip()
         )
+
+    def is_gemini_configured(self) -> bool:
+        """Return True if Gemini API key is configured."""
+        return bool(self.gemini_api_key.strip())
 
 
 settings = Settings()

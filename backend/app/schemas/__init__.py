@@ -141,3 +141,70 @@ def format_description_with_tech_stack(desc: str | None, tech_stack: str | None)
             return f"{clean_desc}\n\n[Tech Stack: {ts}]"
         return f"[Tech Stack: {ts}]"
     return clean_desc
+
+
+# ==========================================
+# Step 7 & Step 8: RAG & Chat Schemas
+# ==========================================
+
+
+class ChatSourceItem(BaseModel):
+    """Source reference citation for an AI response."""
+
+    document_id: str
+    filename: str
+    page_number: int | None = None
+    similarity: float = 0.0
+    snippet: str
+
+
+class ChatMessageRequest(BaseModel):
+    """Payload to send a message to the AI Mentor."""
+
+    message: str = Field(..., min_length=1, max_length=4000)
+    chat_id: str | None = None
+
+
+class ChatMessageResponse(BaseModel):
+    """Response containing AI answer and citations."""
+
+    id: str | None = None
+    chat_id: str
+    role: str
+    content: str
+    created_at: datetime | str | None = None
+    sources: list[ChatSourceItem] = []
+
+
+class ChatSessionCreate(BaseModel):
+    """Payload to create a new chat conversation."""
+
+    title: str | None = Field(default=None, max_length=100)
+
+
+class ChatSessionResponse(BaseModel):
+    """Summary of a chat session."""
+
+    id: str
+    project_id: str
+    title: str
+    created_at: datetime | str | None = None
+
+
+class RAGStatusResponse(BaseModel):
+    """Status of the RAG pipeline for a project."""
+
+    is_ai_configured: bool
+    documents_total: int
+    chunks_total: int
+    message: str
+
+
+class DocumentIndexResponse(BaseModel):
+    """Result of document chunking and vector indexing."""
+
+    document_id: str
+    filename: str
+    chunks_indexed: int
+    status: str
+    message: str

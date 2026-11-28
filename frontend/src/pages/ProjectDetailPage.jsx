@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { apiClient } from '../lib/api'
 import { supabase } from '../lib/supabase'
+import ProjectChatbot from '../components/ProjectChatbot'
 
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024 // 10 MB
 const ALLOWED_EXTENSIONS = ['.pdf', '.docx', '.txt']
@@ -35,6 +36,7 @@ export default function ProjectDetailPage() {
   const [project, setProject] = useState(null)
   const [loading, setLoading] = useState(Boolean(session?.access_token && projectId))
   const [error, setError] = useState('')
+  const [activeTab, setActiveTab] = useState('chat') // 'chat' | 'documents'
 
   // Edit project state
   const [isEditing, setIsEditing] = useState(false)
@@ -550,8 +552,59 @@ export default function ProjectDetailPage() {
               </div>
             </section>
 
-            {/* Document Management Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Navigation Tabs (AI Mentor vs Documents) */}
+            <div className="flex border-b border-slate-200 gap-2">
+              <button
+                type="button"
+                onClick={() => setActiveTab('chat')}
+                className={`pb-3 px-4 text-sm font-semibold transition border-b-2 flex items-center gap-2 cursor-pointer ${
+                  activeTab === 'chat'
+                    ? 'border-indigo-600 text-indigo-600'
+                    : 'border-transparent text-slate-500 hover:text-slate-700'
+                }`}
+              >
+                <svg className="w-4 h-4 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                AI Project Mentor
+                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                  RAG
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('documents')}
+                className={`pb-3 px-4 text-sm font-semibold transition border-b-2 flex items-center gap-2 cursor-pointer ${
+                  activeTab === 'documents'
+                    ? 'border-indigo-600 text-indigo-600'
+                    : 'border-transparent text-slate-500 hover:text-slate-700'
+                }`}
+              >
+                <svg className="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                </svg>
+                Documents &amp; Files
+                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                  {project.documents?.length || 0}
+                </span>
+              </button>
+            </div>
+
+            {/* Tab 1: AI Mentor Chatbot */}
+            {activeTab === 'chat' && (
+              <ProjectChatbot
+                projectId={projectId}
+                projectTitle={project?.title}
+                token={token}
+                user={user}
+                documents={project?.documents || []}
+              />
+            )}
+
+            {/* Tab 2: Document Management Grid */}
+            {activeTab === 'documents' && (
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Upload Document Box (Left 1 col) */}
               <section className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm lg:col-span-1 space-y-4">
                 <div className="flex items-center justify-between">
@@ -720,6 +773,7 @@ export default function ProjectDetailPage() {
                 )}
               </section>
             </div>
+            )}
           </>
         )}
       </main>

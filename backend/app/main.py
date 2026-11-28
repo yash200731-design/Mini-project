@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.core.config import settings
-from app.routers import auth, connection, documents, health, projects
+from app.routers import auth, chat, connection, documents, health, projects
 
 # Initialize the FastAPI application
 app = FastAPI(
@@ -13,10 +13,11 @@ app = FastAPI(
     debug=settings.debug,
 )
 
-# Allow requests from the React + Vite frontend (restricted to configured origin)
+# Allow requests from React + Vite frontend and Vercel deployments
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.frontend_url],
+    allow_origins=[settings.frontend_url, "http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origin_regex=r"https://.*\.vercel\.app|http://localhost:\d+|http://127\.0\.0\.1:\d+",
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type"],
@@ -41,6 +42,7 @@ app.include_router(connection.router)
 app.include_router(auth.router)
 app.include_router(projects.router)
 app.include_router(documents.router)
+app.include_router(chat.router)
 
 
 @app.get("/", tags=["Root"])
