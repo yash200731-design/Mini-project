@@ -1,0 +1,30 @@
+# Environment variables (keep secrets out of Git)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Python virtual environment & caches
+backend/venv/
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# Node.js / Vite frontend
+frontend/node_modules/
+node_modules/
+frontend/dist/
+dist/
+.vite/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# IDE / Editor folders
+.vscode/
+.idea/

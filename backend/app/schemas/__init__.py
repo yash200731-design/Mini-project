@@ -1,0 +1,143 @@
+import re
+from datetime import datetime
+from pydantic import BaseModel, Field
+
+
+class HealthResponse(BaseModel):
+    """Response schema for GET /api/health."""
+
+    status: str
+    application: str
+
+
+class SupabaseConnectionChecks(BaseModel):
+    """Individual checks reported by GET /api/connection/supabase."""
+
+    credentials_configured: bool
+    client_initialized: bool
+    query_executed: bool
+
+
+class SupabaseConnectionResponse(BaseModel):
+    """Response schema for GET /api/connection/supabase."""
+
+    connected: bool
+    error_type: str | None = None
+    checks: SupabaseConnectionChecks
+    message: str
+
+
+class AuthUserResponse(BaseModel):
+    """Response schema for GET /api/auth/me."""
+
+    id: str
+    email: str | None = None
+    full_name: str | None = None
+
+
+class ProfileResponse(BaseModel):
+    """Response schema for GET /api/auth/profile."""
+
+    id: str
+    full_name: str | None = None
+    email: str | None = None
+    created_at: datetime | str | None = None
+
+
+class LogoutResponse(BaseModel):
+    """Response schema for POST /api/auth/logout."""
+
+    message: str
+
+
+# ==========================================
+# Step 5: Project Schemas
+# ==========================================
+
+
+class ProjectCreate(BaseModel):
+    """Payload to create a new project."""
+
+    title: str = Field(..., min_length=1, max_length=200)
+    description: str | None = Field(default=None, max_length=2000)
+    tech_stack: str | None = Field(default=None, max_length=500)
+
+
+class ProjectUpdate(BaseModel):
+    """Payload to update an existing project."""
+
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    description: str | None = Field(default=None, max_length=2000)
+    tech_stack: str | None = Field(default=None, max_length=500)
+
+
+class DocumentResponse(BaseModel):
+    """Document record metadata."""
+
+    id: str
+    user_id: str
+    project_id: str
+    filename: str
+    storage_path: str
+    file_type: str
+    status: str
+    created_at: datetime | str | None = None
+    extracted_characters: int | None = None
+
+
+class ProjectResponse(BaseModel):
+    """Project list summary response."""
+
+    id: str
+    user_id: str
+    title: str
+    description: str | None = None
+    tech_stack: str | None = None
+    created_at: datetime | str | None = None
+    updated_at: datetime | str | None = None
+    document_count: int = 0
+
+
+class ProjectDetailResponse(BaseModel):
+    """Project detail response with attached documents."""
+
+    id: str
+    user_id: str
+    title: str
+    description: str | None = None
+    tech_stack: str | None = None
+    created_at: datetime | str | None = None
+    updated_at: datetime | str | None = None
+    documents: list[DocumentResponse] = []
+
+
+class DocumentDownloadResponse(BaseModel):
+    """Secure signed URL response for downloading a document."""
+
+    id: str
+    filename: str
+    download_url: str
+    expires_in: int
+
+
+def parse_description_and_tech_stack(raw_desc: str | None) -> tuple[str | None, str | None]:
+    """Helper to parse tech stack tag if embedded inside project description."""
+    if not raw_desc:
+        return None, None
+    match = re.search(r"\[Tech Stack:\s*(.*?)\]$", raw_desc, flags=re.DOTALL)
+    if match:
+        tech_stack = match.group(1).strip()
+        clean_desc = raw_desc[: match.start()].strip()
+        return (clean_desc or None), (tech_stack or None)
+    return raw_desc, None
+
+
+def format_description_with_tech_stack(desc: str | None, tech_stack: str | None) -> str | None:
+    """Helper to embed tech stack into description cleanly."""
+    clean_desc, _ = parse_description_and_tech_stack(desc)
+    ts = (tech_stack or "").strip()
+    if ts:
+        if clean_desc:
+            return f"{clean_desc}\n\n[Tech Stack: {ts}]"
+        return f"[Tech Stack: {ts}]"
+    return clean_desc

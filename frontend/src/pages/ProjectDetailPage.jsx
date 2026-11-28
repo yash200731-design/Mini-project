@@ -1,0 +1,640 @@
+import { useCallback, useEffect, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useAuth } from '../context/useAuth'
+import { apiClient } from '../lib/api'
+
+const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024 // 10 MB
+const ALLOWED_EXTENSIONS = ['.pdf', '.docx', '.txt']
+
+export default function ProjectDetailPage() {
+  const { projectId } = useParams()
+  const { session, logout } = useAuth()
+  const navigate = useNavigate()
+
+  const [project, setProject] = useState(null)
+  const [loading, setLoading] = useState(Boolean(session?.access_token && projectId))
+  const [error, setError] = useState('')
+
+  // Edit project state
+  const [isEditing, setIsEditing] = useState(false)
+  const [editTitle, setEditTitle] = useState('')
+  const [editDesc, setEditDesc] = useState('')
+  const [editTechStack, setEditTechStack] = useState('')
+  const [updatingProject, setUpdatingProject] = useState(false)
+  const [editError, setEditError] = useState('')
+
+  // Delete project state
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  const [deletingProject, setDeletingProject] = useState(false)
+
+  // Document upload state
+  const [selectedFile, setSelectedFile] = useState(null)
+  const [uploading, setUploading] = useState(false)
+  const [uploadError, setUploadError] = useState('')
+  const [uploadSuccess, setUploadSuccess] = useState('')
+
+  // Document deletion state
+  const [deletingDocId, setDeletingDocId] = useState(null)
+
+  // Document download state
+  const [downloadingDocId, setDownloadingDocId] = useState(null)
+
+  const token = session?.access_token
+
+  const fetchProjectDetails = useCallback(async () => {
+    if (!token || !projectId) return
+    setLoading(true)
+    setError('')
+    try {
+      const res = await apiClient.get(`/api/projects/${projectId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      setProject(res.data)
+      setEditTitle(res.data.title)
+      setEditDesc(res.data.description || '')
+      setEditTechStack(res.data.tech_stack || '')
+    } catch (err) {
+      setError(
+        err.response?.data?.detail || 'Failed to load project. It may have been deleted.'
+      )
+    } finally {
+      setLoading(false)
+    }
+  }, [projectId, token])
+
+  useEffect(() => {
+    let isMounted = true
+    if (!token || !projectId) {
+      return undefined
+    }
+
+    apiClient
+      .get(`/api/projects/${projectId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      .then((res) => {
+        if (!isMounted) return
+        setProject(res.data)
+        setEditTitle(res.data.title)
+        setEditDesc(res.data.description || '')
+        setEditTechStack(res.data.tech_stack || '')
+      })
+      .catch((err) => {
+        if (!isMounted) return
+        setError(
+          err.response?.data?.detail || 'Failed to load project. It may have been deleted.'
+        )
+      })
+      .finally(() => {
+        if (!isMounted) return
+        setLoading(false)
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [projectId, token])
+
+  async function handleUpdateProject(e) {
+    e.preventDefault()
+    if (!editTitle.trim()) {
+      setEditError('Project title cannot be empty.')
+      return
+    }
+    setUpdatingProject(true)
+    setEditError('')
+    try {
+      const res = await apiClient.put(
+        `/api/projects/${projectId}`,
+        {
+          title: editTitle.trim(),
+          description: editDesc.trim() || null,
+          tech_stack: editTechStack.trim() || null,
+        },
+        { headers: { Authorization: `Bearer ${token}` } }
+      )
+      setProject((prev) => ({
+        ...prev,
+        title: res.data.title,
+        description: res.data.description,
+        tech_stack: res.data.tech_stack,
+        updated_at: res.data.updated_at,
+      }))
+      setIsEditing(false)
+    } catch (err) {
+      setEditError(err.response?.data?.detail || 'Failed to update project.')
+    } finally {
+      setUpdatingProject(false)
+    }
+  }
+
+  async function handleDeleteProject() {
+    setDeletingProject(true)
+    try {
+      await apiClient.delete(`/api/projects/${projectId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      navigate('/dashboard', { replace: true })
+    } catch (err) {
+      alert(err.response?.data?.detail || 'Failed to delete project.')
+      setDeletingProject(false)
+      setShowDeleteConfirm(false)
+    }
+  }
+
+  function handleFileSelection(e) {
+    setUploadError('')
+    setUploadSuccess('')
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    const ext = '.' + file.name.split('.').pop().toLowerCase()
+    if (!ALLOWED_EXTENSIONS.includes(ext)) {
+      setUploadError('Invalid file type. Only PDF (.pdf), DOCX (.docx), and TXT (.txt) files are supported.')
+      setSelectedFile(null)
+      e.target.value = ''
+      return
+    }
+
+    if (file.size > MAX_FILE_SIZE_BYTES) {
+      setUploadError(`File exceeds maximum 10 MB limit (${(file.size / (1024 * 1024)).toFixed(2)} MB).`)
+      setSelectedFile(null)
+      e.target.value = ''
+      return
+    }
+
+    setSelectedFile(file)
+  }
+
+  async function handleUpload(e) {
+    e.preventDefault()
+    if (!selectedFile) {
+      setUploadError('Please select a file to upload.')
+      return
+    }
+
+    setUploading(true)
+    setUploadError('')
+    setUploadSuccess('')
+
+    const formData = new FormData()
+    formData.append('file', selectedFile)
+
+    try {
+      const res = await apiClient.post(
+        `/api/projects/${projectId}/documents/upload`,
+        formData,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'multipart/form-data',
+          },
+        }
+      )
+
+      const chars = res.data.extracted_characters
+      const charMsg = chars !== null && chars !== undefined ? ` Extracted ${chars} characters of text.` : ''
+      setUploadSuccess(`"${res.data.filename}" uploaded successfully!${charMsg}`)
+      setSelectedFile(null)
+      // Reset input element
+      const fileInput = document.getElementById('doc-file-input')
+      if (fileInput) fileInput.value = ''
+
+      // Reload project document list
+      fetchProjectDetails()
+    } catch (err) {
+      setUploadError(err.response?.data?.detail || 'Upload failed. Please try again.')
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  async function handleDownload(docId, filename) {
+    setDownloadingDocId(docId)
+    try {
+      const res = await apiClient.get(`/api/documents/${docId}/download`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      if (res.data?.download_url) {
+        // Open download link in new window or initiate download
+        const link = document.createElement('a')
+        link.href = res.data.download_url
+        link.target = '_blank'
+        link.rel = 'noopener noreferrer'
+        link.download = filename
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+      }
+    } catch (err) {
+      alert(err.response?.data?.detail || 'Could not generate secure download URL.')
+    } finally {
+      setDownloadingDocId(null)
+    }
+  }
+
+  async function handleDeleteDocument(docId) {
+    if (!window.confirm('Are you sure you want to delete this document from storage and database?')) {
+      return
+    }
+    setDeletingDocId(docId)
+    try {
+      await apiClient.delete(`/api/documents/${docId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      setProject((prev) => ({
+        ...prev,
+        documents: prev.documents.filter((d) => d.id !== docId),
+      }))
+    } catch (err) {
+      alert(err.response?.data?.detail || 'Failed to delete document.')
+    } finally {
+      setDeletingDocId(null)
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      {/* Top Header */}
+      <header className="bg-white border-b border-slate-200">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <Link
+              to="/dashboard"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-indigo-600 transition"
+            >
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
+              </svg>
+              Projects
+            </Link>
+            <span className="text-slate-300">/</span>
+            <span className="font-semibold text-slate-800 truncate max-w-xs sm:max-w-md">
+              {project?.title || 'Project Details'}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={logout}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
+            >
+              Logout
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+        {loading ? (
+          <div className="rounded-2xl bg-white border border-slate-200 p-12 text-center">
+            <div className="h-8 w-8 mx-auto animate-spin rounded-full border-4 border-indigo-600 border-t-transparent" />
+            <p className="mt-3 text-sm text-slate-500">Loading project details...</p>
+          </div>
+        ) : error ? (
+          <div className="rounded-2xl bg-rose-50 border border-rose-200 p-6 text-center">
+            <p className="text-sm font-semibold text-rose-800">{error}</p>
+            <Link
+              to="/dashboard"
+              className="mt-4 inline-block rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500"
+            >
+              Return to Dashboard
+            </Link>
+          </div>
+        ) : (
+          <>
+            {/* Project Overview Card */}
+            <section className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                <div className="space-y-2 max-w-2xl">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-block text-xs font-semibold uppercase tracking-wider text-indigo-700 bg-indigo-50 border border-indigo-100 px-2.5 py-0.5 rounded-full">
+                      Academic Project
+                    </span>
+                    {project.tech_stack && (
+                      <span className="inline-block text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">
+                        {project.tech_stack}
+                      </span>
+                    )}
+                  </div>
+                  <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+                    {project.title}
+                  </h1>
+                  <p className="text-sm text-slate-600 whitespace-pre-line leading-relaxed">
+                    {project.description || 'No description provided.'}
+                  </p>
+                  <p className="text-xs text-slate-400 pt-1">
+                    Created on {new Date(project.created_at).toLocaleDateString()}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2 self-start">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsEditing(true)
+                      setEditError('')
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  >
+                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                    </svg>
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowDeleteConfirm(true)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer"
+                  >
+                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <polyline points="3 6 5 6 21 6" />
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                    </svg>
+                    Delete
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            {/* Document Management Grid */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {/* Upload Document Box (Left 1 col) */}
+              <section className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm lg:col-span-1 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-base font-semibold text-slate-900">
+                    Upload Document
+                  </h2>
+                  <span className="text-xs text-slate-500">Max 10 MB</span>
+                </div>
+                <p className="text-xs text-slate-500">
+                  Upload project report, IEEE paper, synopsis or notes (.pdf, .docx, .txt). Text will be extracted automatically.
+                </p>
+
+                {uploadError && (
+                  <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+                    {uploadError}
+                  </div>
+                )}
+
+                {uploadSuccess && (
+                  <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-700">
+                    {uploadSuccess}
+                  </div>
+                )}
+
+                <form onSubmit={handleUpload} className="space-y-4">
+                  <div className="border-2 border-dashed border-slate-200 rounded-xl p-4 text-center hover:border-indigo-400 transition cursor-pointer">
+                    <input
+                      id="doc-file-input"
+                      type="file"
+                      accept=".pdf,.docx,.txt"
+                      onChange={handleFileSelection}
+                      disabled={uploading}
+                      className="hidden"
+                    />
+                    <label
+                      htmlFor="doc-file-input"
+                      className="cursor-pointer block space-y-1.5"
+                    >
+                      <svg className="w-8 h-8 mx-auto text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="17 8 12 3 7 8" />
+                        <line x1="12" y1="3" x2="12" y2="15" />
+                      </svg>
+                      <span className="text-xs font-semibold text-indigo-600 hover:text-indigo-500 block">
+                        {selectedFile ? 'Change selected file' : 'Choose a file or click to browse'}
+                      </span>
+                      <span className="text-[11px] text-slate-400 block">
+                        PDF, Word (.docx), or Text (.txt)
+                      </span>
+                    </label>
+                  </div>
+
+                  {selectedFile && (
+                    <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-center justify-between text-xs">
+                      <div className="truncate mr-2">
+                        <p className="font-medium text-slate-800 truncate">{selectedFile.name}</p>
+                        <p className="text-slate-400">{(selectedFile.size / 1024).toFixed(1)} KB</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedFile(null)}
+                        className="text-slate-400 hover:text-slate-600 cursor-pointer"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={!selectedFile || uploading}
+                    className="w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-500 disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
+                  >
+                    {uploading && (
+                      <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                    )}
+                    {uploading ? 'Extracting text & uploading...' : 'Upload & Process Document'}
+                  </button>
+                </form>
+              </section>
+
+              {/* Uploaded Documents List (Right 2 cols) */}
+              <section className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm lg:col-span-2 space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <h2 className="text-base font-semibold text-slate-900">
+                    Project Documents ({project.documents?.length || 0})
+                  </h2>
+                  <span className="text-xs text-slate-500">Private &amp; RLS Protected</span>
+                </div>
+
+                {!project.documents || project.documents.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center space-y-2">
+                    <svg className="w-10 h-10 mx-auto text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                      <line x1="16" y1="13" x2="8" y2="13" />
+                      <line x1="16" y1="17" x2="8" y2="17" />
+                      <polyline points="10 9 9 9 8 9" />
+                    </svg>
+                    <p className="text-sm font-medium text-slate-700">No documents uploaded yet</p>
+                    <p className="text-xs text-slate-500">
+                      Upload your project synopsis, architecture notes, or research papers using the upload form.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="divide-y divide-slate-100">
+                    {project.documents.map((doc) => (
+                      <div
+                        key={doc.id}
+                        className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/60 p-2 rounded-xl transition"
+                      >
+                        <div className="flex items-start gap-3 min-w-0">
+                          <span
+                            className={`px-2 py-1 text-[11px] font-bold rounded-lg ${
+                              doc.file_type === 'PDF'
+                                ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                                : doc.file_type === 'DOCX'
+                                  ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                                  : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            }`}
+                          >
+                            {doc.file_type}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium text-slate-900 truncate">
+                              {doc.filename}
+                            </p>
+                            <p className="text-xs text-slate-400">
+                              Uploaded {new Date(doc.created_at).toLocaleDateString()} •{' '}
+                              <span className="text-emerald-700 font-medium">Text Extracted</span>
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 self-end sm:self-center">
+                          <button
+                            type="button"
+                            onClick={() => handleDownload(doc.id, doc.filename)}
+                            disabled={downloadingDocId === doc.id}
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50 cursor-pointer"
+                          >
+                            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                              <polyline points="7 10 12 15 17 10" />
+                              <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                            {downloadingDocId === doc.id ? 'Signing...' : 'Download'}
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteDocument(doc.id)}
+                            disabled={deletingDocId === doc.id}
+                            className="inline-flex items-center gap-1 rounded-lg border border-rose-100 bg-white px-2.5 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-50 cursor-pointer"
+                          >
+                            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                              <polyline points="3 6 5 6 21 6" />
+                              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+                            </svg>
+                            {deletingDocId === doc.id ? 'Deleting...' : 'Delete'}
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+            </div>
+          </>
+        )}
+      </main>
+
+      {/* Edit Project Modal */}
+      {isEditing && (
+        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+            <h3 className="text-lg font-bold text-slate-900">Edit Project</h3>
+            {editError && (
+              <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+                {editError}
+              </div>
+            )}
+            <form onSubmit={handleUpdateProject} className="space-y-3.5">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Title *
+                </label>
+                <input
+                  type="text"
+                  value={editTitle}
+                  onChange={(e) => setEditTitle(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Tech Stack (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={editTechStack}
+                  onChange={(e) => setEditTechStack(e.target.value)}
+                  placeholder="e.g. React, Python, Supabase"
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Description
+                </label>
+                <textarea
+                  rows={3}
+                  value={editDesc}
+                  onChange={(e) => setEditDesc(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsEditing(false)}
+                  disabled={updatingProject}
+                  className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={updatingProject}
+                  className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 cursor-pointer"
+                >
+                  {updatingProject ? 'Saving...' : 'Save Changes'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Project Confirmation Modal */}
+      {showDeleteConfirm && (
+        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 space-y-4">
+            <h3 className="text-lg font-bold text-slate-900">Delete Project?</h3>
+            <p className="text-sm text-slate-600">
+              Are you sure you want to delete <strong>{project?.title}</strong>? All uploaded documents and files in storage will also be deleted permanently.
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowDeleteConfirm(false)}
+                disabled={deletingProject}
+                className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteProject}
+                disabled={deletingProject}
+                className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-500 cursor-pointer"
+              >
+                {deletingProject ? 'Deleting...' : 'Yes, Delete Project'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

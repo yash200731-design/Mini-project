@@ -1,0 +1,21 @@
+# Core backend framework and ASGI server
+fastapi==0.165.0
+uvicorn==0.54.0
+
+# Environment & configuration management
+python-dotenv==1.2.4
+pydantic==2.14.4
+pydantic-settings==2.16.3
+
+# Supabase client & authentication helpers
+supabase==2.34.1
+PyJWT==2.15.1
+
+# Document processing (PDF, DOCX, file uploads)
+pymupdf==2.2
+python-docx==1.2.0
+python-multipart==0.0.34
+
+# HTTP client & testing
+httpx==0.28.1
+pytest==9.2.0
