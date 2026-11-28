@@ -2,6 +2,27 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { apiClient } from '../lib/api'
+import { supabase } from '../lib/supabase'
+
+function formatDescriptionWithTechStack(description, techStack) {
+  const cleanDesc = description ? description.trim() : ''
+  const cleanTech = techStack ? techStack.trim() : ''
+  if (!cleanTech) return cleanDesc || null
+  const tag = `[Tech Stack: ${cleanTech}]`
+  return cleanDesc ? `${cleanDesc}\n\n${tag}` : tag
+}
+
+function parseDescriptionAndTechStack(rawDescription) {
+  if (!rawDescription) return { description: '', tech_stack: null }
+  const regex = /\[Tech Stack:\s*(.*?)\]$/s
+  const match = rawDescription.match(regex)
+  if (match) {
+    const techStack = match[1].trim()
+    const description = rawDescription.replace(regex, '').trim()
+    return { description, tech_stack: techStack || null }
+  }
+  return { description: rawDescription.trim(), tech_stack: null }
+}
 
 export default function DashboardPage() {
   const { user, session, logout } = useAuth()
@@ -38,53 +59,76 @@ export default function DashboardPage() {
     },
   }
 
-  const loadProjects = useCallback(async () => {
-    if (!token) return
-    setLoadingProjects(true)
+  const loadProjects = useCallback(async (showLoading = false) => {
+    if (!token && !user) return
+    if (showLoading) setLoadingProjects(true)
     setProjectError('')
     try {
+      // 1. Try FastAPI backend first
       const res = await apiClient.get('/api/projects', {
         headers: { Authorization: `Bearer ${token}` },
       })
       setProjects(res.data || [])
     } catch (err) {
+      // 2. If backend is offline or unreachable, fallback directly to Supabase cloud
+      if (!err.response && supabase && user?.id) {
+        try {
+          const { data: dbProjects, error: projErr } = await supabase
+            .from('projects')
+            .select('id, user_id, title, description, created_at, updated_at')
+            .eq('user_id', user.id)
+            .order('created_at', { ascending: false })
+
+          if (projErr) throw projErr
+
+          // Fetch document counts
+          const { data: docData } = await supabase
+            .from('documents')
+            .select('project_id')
+            .eq('user_id', user.id)
+
+          const docCounts = {}
+          for (const d of docData || []) {
+            docCounts[d.project_id] = (docCounts[d.project_id] || 0) + 1
+          }
+
+          const parsed = (dbProjects || []).map((p) => {
+            const { description, tech_stack } = parseDescriptionAndTechStack(p.description)
+            return {
+              id: p.id,
+              user_id: p.user_id,
+              title: p.title,
+              description,
+              tech_stack,
+              created_at: p.created_at,
+              updated_at: p.updated_at,
+              document_count: docCounts[p.id] || 0,
+            }
+          })
+          setProjects(parsed)
+          return
+        } catch (dbErr) {
+          setProjectError(dbErr.message || 'Failed to load projects.')
+          return
+        }
+      }
       setProjectError(
         err.response?.data?.detail || 'Failed to load projects from backend.'
       )
     } finally {
       setLoadingProjects(false)
     }
-  }, [token])
+  }, [token, user])
 
   useEffect(() => {
-    let isMounted = true
-    if (!token) {
-      return undefined
+    if (!token && !user) {
+      return
     }
 
-    apiClient
-      .get('/api/projects', {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      .then((res) => {
-        if (!isMounted) return
-        setProjects(res.data || [])
-      })
-      .catch((err) => {
-        if (!isMounted) return
-        setProjectError(
-          err.response?.data?.detail || 'Failed to load projects from backend.'
-        )
-      })
-      .finally(() => {
-        if (!isMounted) return
-        setLoadingProjects(false)
-      })
-
-    return () => {
-      isMounted = false
-    }
-  }, [token])
+    Promise.resolve().then(() => {
+      loadProjects(false)
+    })
+  }, [loadProjects, token, user])
 
   async function handleCreateProject(e) {
     e.preventDefault()
@@ -96,6 +140,7 @@ export default function DashboardPage() {
     setCreating(true)
     setCreateError('')
     try {
+      // 1. Try FastAPI backend
       const res = await apiClient.post(
         '/api/projects',
         {
@@ -111,6 +156,47 @@ export default function DashboardPage() {
       setNewTechStack('')
       setShowCreateModal(false)
     } catch (err) {
+      // 2. If backend is offline or unreachable, fallback directly to Supabase cloud
+      if (!err.response && supabase && user?.id) {
+        try {
+          const formattedDesc = formatDescriptionWithTechStack(newDesc, newTechStack)
+          const { data: inserted, error: insertErr } = await supabase
+            .from('projects')
+            .insert([
+              {
+                user_id: user.id,
+                title: newTitle.trim(),
+                description: formattedDesc,
+              },
+            ])
+            .select()
+
+          if (insertErr) throw insertErr
+          if (!inserted || inserted.length === 0) throw new Error('No record returned from database.')
+
+          const created = inserted[0]
+          const { description, tech_stack } = parseDescriptionAndTechStack(created.description)
+          const newProject = {
+            id: created.id,
+            user_id: created.user_id,
+            title: created.title,
+            description,
+            tech_stack,
+            created_at: created.created_at,
+            updated_at: created.updated_at,
+            document_count: 0,
+          }
+          setProjects((prev) => [newProject, ...prev])
+          setNewTitle('')
+          setNewDesc('')
+          setNewTechStack('')
+          setShowCreateModal(false)
+          return
+        } catch (dbErr) {
+          setCreateError(dbErr.message || 'Failed to create project.')
+          return
+        }
+      }
       setCreateError(err.response?.data?.detail || 'Failed to create project.')
     } finally {
       setCreating(false)
@@ -149,6 +235,45 @@ export default function DashboardPage() {
       )
       setEditingProject(null)
     } catch (err) {
+      if (!err.response && supabase && user?.id) {
+        try {
+          const formattedDesc = formatDescriptionWithTechStack(editDesc, editTechStack)
+          const { data: updated, error: updateErr } = await supabase
+            .from('projects')
+            .update({
+              title: editTitle.trim(),
+              description: formattedDesc,
+              updated_at: new Date().toISOString(),
+            })
+            .eq('id', editingProject.id)
+            .eq('user_id', user.id)
+            .select()
+
+          if (updateErr) throw updateErr
+          if (updated && updated.length > 0) {
+            const upRec = updated[0]
+            const { description, tech_stack } = parseDescriptionAndTechStack(upRec.description)
+            setProjects((prev) =>
+              prev.map((p) =>
+                p.id === editingProject.id
+                  ? {
+                      ...p,
+                      title: upRec.title,
+                      description,
+                      tech_stack,
+                      updated_at: upRec.updated_at,
+                    }
+                  : p
+              )
+            )
+            setEditingProject(null)
+            return
+          }
+        } catch (dbErr) {
+          setEditError(dbErr.message || 'Failed to update project.')
+          return
+        }
+      }
       setEditError(err.response?.data?.detail || 'Failed to update project.')
     } finally {
       setUpdating(false)
@@ -163,6 +288,41 @@ export default function DashboardPage() {
       setProjects((prev) => prev.filter((p) => p.id !== projectToDelete.id))
       setProjectToDelete(null)
     } catch (err) {
+      if (!err.response && supabase && user?.id) {
+        try {
+          const { data: docs } = await supabase
+            .from('documents')
+            .select('storage_path')
+            .eq('project_id', projectToDelete.id)
+            .eq('user_id', user.id)
+
+          const paths = (docs || []).map((d) => d.storage_path).filter(Boolean)
+          if (paths.length > 0) {
+            await supabase.storage.from('project-documents').remove(paths)
+          }
+
+          await supabase
+            .from('documents')
+            .delete()
+            .eq('project_id', projectToDelete.id)
+            .eq('user_id', user.id)
+
+          const { error: delErr } = await supabase
+            .from('projects')
+            .delete()
+            .eq('id', projectToDelete.id)
+            .eq('user_id', user.id)
+
+          if (delErr) throw delErr
+
+          setProjects((prev) => prev.filter((p) => p.id !== projectToDelete.id))
+          setProjectToDelete(null)
+          return
+        } catch (dbErr) {
+          alert(dbErr.message || 'Failed to delete project.')
+          return
+        }
+      }
       alert(err.response?.data?.detail || 'Failed to delete project.')
     } finally {
       setDeleting(false)

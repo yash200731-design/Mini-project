@@ -2,13 +2,34 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { apiClient } from '../lib/api'
+import { supabase } from '../lib/supabase'
 
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024 // 10 MB
 const ALLOWED_EXTENSIONS = ['.pdf', '.docx', '.txt']
 
+function formatDescriptionWithTechStack(description, techStack) {
+  const cleanDesc = description ? description.trim() : ''
+  const cleanTech = techStack ? techStack.trim() : ''
+  if (!cleanTech) return cleanDesc || null
+  const tag = `[Tech Stack: ${cleanTech}]`
+  return cleanDesc ? `${cleanDesc}\n\n${tag}` : tag
+}
+
+function parseDescriptionAndTechStack(rawDescription) {
+  if (!rawDescription) return { description: '', tech_stack: null }
+  const regex = /\[Tech Stack:\s*(.*?)\]$/s
+  const match = rawDescription.match(regex)
+  if (match) {
+    const techStack = match[1].trim()
+    const description = rawDescription.replace(regex, '').trim()
+    return { description, tech_stack: techStack || null }
+  }
+  return { description: rawDescription.trim(), tech_stack: null }
+}
+
 export default function ProjectDetailPage() {
   const { projectId } = useParams()
-  const { session, logout } = useAuth()
+  const { user, session, logout } = useAuth()
   const navigate = useNavigate()
 
   const [project, setProject] = useState(null)
@@ -41,11 +62,12 @@ export default function ProjectDetailPage() {
 
   const token = session?.access_token
 
-  const fetchProjectDetails = useCallback(async () => {
-    if (!token || !projectId) return
-    setLoading(true)
+  const fetchProjectDetails = useCallback(async (showLoading = false) => {
+    if ((!token && !user) || !projectId) return
+    if (showLoading) setLoading(true)
     setError('')
     try {
+      // 1. Try FastAPI backend first
       const res = await apiClient.get(`/api/projects/${projectId}`, {
         headers: { Authorization: `Bearer ${token}` },
       })
@@ -54,46 +76,63 @@ export default function ProjectDetailPage() {
       setEditDesc(res.data.description || '')
       setEditTechStack(res.data.tech_stack || '')
     } catch (err) {
+      // 2. If backend is offline or unreachable, fallback directly to Supabase cloud
+      if (!err.response && supabase && user?.id) {
+        try {
+          const { data: projData, error: projErr } = await supabase
+            .from('projects')
+            .select('id, user_id, title, description, created_at, updated_at')
+            .eq('id', projectId)
+            .eq('user_id', user.id)
+            .single()
+
+          if (projErr) throw projErr
+
+          const { data: docsData } = await supabase
+            .from('documents')
+            .select('id, user_id, project_id, filename, storage_path, file_type, status, created_at')
+            .eq('project_id', projectId)
+            .eq('user_id', user.id)
+            .order('created_at', { ascending: false })
+
+          const { description, tech_stack } = parseDescriptionAndTechStack(projData.description)
+          const projectDetails = {
+            id: projData.id,
+            user_id: projData.user_id,
+            title: projData.title,
+            description,
+            tech_stack,
+            created_at: projData.created_at,
+            updated_at: projData.updated_at,
+            documents: docsData || [],
+          }
+          setProject(projectDetails)
+          setEditTitle(projData.title)
+          setEditDesc(description || '')
+          setEditTechStack(tech_stack || '')
+          return
+        } catch (dbErr) {
+          setError(dbErr.message || 'Failed to load project.')
+          return
+        }
+      }
       setError(
         err.response?.data?.detail || 'Failed to load project. It may have been deleted.'
       )
     } finally {
       setLoading(false)
     }
-  }, [projectId, token])
+  }, [projectId, token, user])
 
   useEffect(() => {
-    let isMounted = true
-    if (!token || !projectId) {
-      return undefined
+    if ((!token && !user) || !projectId) {
+      return
     }
 
-    apiClient
-      .get(`/api/projects/${projectId}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      .then((res) => {
-        if (!isMounted) return
-        setProject(res.data)
-        setEditTitle(res.data.title)
-        setEditDesc(res.data.description || '')
-        setEditTechStack(res.data.tech_stack || '')
-      })
-      .catch((err) => {
-        if (!isMounted) return
-        setError(
-          err.response?.data?.detail || 'Failed to load project. It may have been deleted.'
-        )
-      })
-      .finally(() => {
-        if (!isMounted) return
-        setLoading(false)
-      })
-
-    return () => {
-      isMounted = false
-    }
-  }, [projectId, token])
+    Promise.resolve().then(() => {
+      fetchProjectDetails(false)
+    })
+  }, [fetchProjectDetails, projectId, token, user])
 
   async function handleUpdateProject(e) {
     e.preventDefault()
@@ -122,6 +161,39 @@ export default function ProjectDetailPage() {
       }))
       setIsEditing(false)
     } catch (err) {
+      if (!err.response && supabase && user?.id) {
+        try {
+          const formattedDesc = formatDescriptionWithTechStack(editDesc, editTechStack)
+          const { data: updated, error: updateErr } = await supabase
+            .from('projects')
+            .update({
+              title: editTitle.trim(),
+              description: formattedDesc,
+              updated_at: new Date().toISOString(),
+            })
+            .eq('id', projectId)
+            .eq('user_id', user.id)
+            .select()
+
+          if (updateErr) throw updateErr
+          if (updated && updated.length > 0) {
+            const up = updated[0]
+            const { description, tech_stack } = parseDescriptionAndTechStack(up.description)
+            setProject((prev) => ({
+              ...prev,
+              title: up.title,
+              description,
+              tech_stack,
+              updated_at: up.updated_at,
+            }))
+            setIsEditing(false)
+            return
+          }
+        } catch (dbErr) {
+          setEditError(dbErr.message || 'Failed to update project.')
+          return
+        }
+      }
       setEditError(err.response?.data?.detail || 'Failed to update project.')
     } finally {
       setUpdatingProject(false)
@@ -136,6 +208,42 @@ export default function ProjectDetailPage() {
       })
       navigate('/dashboard', { replace: true })
     } catch (err) {
+      if (!err.response && supabase && user?.id) {
+        try {
+          // Remove docs from storage
+          const { data: docs } = await supabase
+            .from('documents')
+            .select('storage_path')
+            .eq('project_id', projectId)
+            .eq('user_id', user.id)
+
+          const paths = (docs || []).map((d) => d.storage_path).filter(Boolean)
+          if (paths.length > 0) {
+            await supabase.storage.from('project-documents').remove(paths)
+          }
+
+          await supabase
+            .from('documents')
+            .delete()
+            .eq('project_id', projectId)
+            .eq('user_id', user.id)
+
+          const { error: delErr } = await supabase
+            .from('projects')
+            .delete()
+            .eq('id', projectId)
+            .eq('user_id', user.id)
+
+          if (delErr) throw delErr
+          navigate('/dashboard', { replace: true })
+          return
+        } catch (dbErr) {
+          alert(dbErr.message || 'Failed to delete project.')
+          setDeletingProject(false)
+          setShowDeleteConfirm(false)
+          return
+        }
+      }
       alert(err.response?.data?.detail || 'Failed to delete project.')
       setDeletingProject(false)
       setShowDeleteConfirm(false)
@@ -181,6 +289,7 @@ export default function ProjectDetailPage() {
     formData.append('file', selectedFile)
 
     try {
+      // 1. Try FastAPI backend (which runs text extraction)
       const res = await apiClient.post(
         `/api/projects/${projectId}/documents/upload`,
         formData,
@@ -196,13 +305,52 @@ export default function ProjectDetailPage() {
       const charMsg = chars !== null && chars !== undefined ? ` Extracted ${chars} characters of text.` : ''
       setUploadSuccess(`"${res.data.filename}" uploaded successfully!${charMsg}`)
       setSelectedFile(null)
-      // Reset input element
       const fileInput = document.getElementById('doc-file-input')
       if (fileInput) fileInput.value = ''
 
-      // Reload project document list
       fetchProjectDetails()
     } catch (err) {
+      // 2. Fallback to direct Supabase storage upload if backend is offline
+      if (!err.response && supabase && user?.id) {
+        try {
+          const ext = '.' + selectedFile.name.split('.').pop().toLowerCase()
+          const storagePath = `${user.id}/${projectId}/${Date.now()}_${selectedFile.name}`
+          const { error: uploadStorageErr } = await supabase.storage
+            .from('project-documents')
+            .upload(storagePath, selectedFile, {
+              cacheControl: '3600',
+              upsert: false,
+            })
+
+          if (uploadStorageErr) throw uploadStorageErr
+
+          const { error: docDbErr } = await supabase
+            .from('documents')
+            .insert([
+              {
+                user_id: user.id,
+                project_id: projectId,
+                filename: selectedFile.name,
+                storage_path: storagePath,
+                file_type: ext.replace('.', '').toUpperCase(),
+                status: 'uploaded',
+              },
+            ])
+
+          if (docDbErr) throw docDbErr
+
+          setUploadSuccess(`"${selectedFile.name}" uploaded to cloud storage! (Text extraction will process when backend is running)`)
+          setSelectedFile(null)
+          const fileInput = document.getElementById('doc-file-input')
+          if (fileInput) fileInput.value = ''
+
+          fetchProjectDetails()
+          return
+        } catch (dbErr) {
+          setUploadError(dbErr.message || 'Upload failed. Please check storage bucket permissions.')
+          return
+        }
+      }
       setUploadError(err.response?.data?.detail || 'Upload failed. Please try again.')
     } finally {
       setUploading(false)
@@ -216,7 +364,6 @@ export default function ProjectDetailPage() {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (res.data?.download_url) {
-        // Open download link in new window or initiate download
         const link = document.createElement('a')
         link.href = res.data.download_url
         link.target = '_blank'
@@ -227,6 +374,31 @@ export default function ProjectDetailPage() {
         document.body.removeChild(link)
       }
     } catch (err) {
+      if (!err.response && supabase) {
+        try {
+          const doc = project?.documents?.find((d) => d.id === docId)
+          if (doc?.storage_path) {
+            const { data: signed, error: signErr } = await supabase.storage
+              .from('project-documents')
+              .createSignedUrl(doc.storage_path, 3600)
+            if (signErr) throw signErr
+            if (signed?.signedUrl) {
+              const link = document.createElement('a')
+              link.href = signed.signedUrl
+              link.target = '_blank'
+              link.rel = 'noopener noreferrer'
+              link.download = filename
+              document.body.appendChild(link)
+              link.click()
+              document.body.removeChild(link)
+              return
+            }
+          }
+        } catch (signErr) {
+          alert(signErr.message || 'Could not generate download link.')
+          return
+        }
+      }
       alert(err.response?.data?.detail || 'Could not generate secure download URL.')
     } finally {
       setDownloadingDocId(null)
@@ -247,6 +419,23 @@ export default function ProjectDetailPage() {
         documents: prev.documents.filter((d) => d.id !== docId),
       }))
     } catch (err) {
+      if (!err.response && supabase) {
+        try {
+          const doc = project?.documents?.find((d) => d.id === docId)
+          if (doc?.storage_path) {
+            await supabase.storage.from('project-documents').remove([doc.storage_path])
+          }
+          await supabase.from('documents').delete().eq('id', docId)
+          setProject((prev) => ({
+            ...prev,
+            documents: prev.documents.filter((d) => d.id !== docId),
+          }))
+          return
+        } catch (dbErr) {
+          alert(dbErr.message || 'Failed to delete document.')
+          return
+        }
+      }
       alert(err.response?.data?.detail || 'Failed to delete document.')
     } finally {
       setDeletingDocId(null)
