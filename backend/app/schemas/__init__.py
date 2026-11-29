@@ -208,3 +208,131 @@ class DocumentIndexResponse(BaseModel):
     chunks_indexed: int
     status: str
     message: str
+
+
+# ==========================================
+# Step 9 & Step 10: Additional AI Modules & Dashboard
+# ==========================================
+
+
+class FunctionalRequirement(BaseModel):
+    """A functional requirement item with priority."""
+
+    title: str
+    description: str
+    priority: str = "High"
+
+
+class NonFunctionalRequirement(BaseModel):
+    """A non-functional requirement item categorized by quality attribute."""
+
+    category: str
+    description: str
+
+
+class TechnicalRequirement(BaseModel):
+    """Technical architecture and stack requirement item."""
+
+    area: str
+    detail: str
+
+
+class MissingRequirement(BaseModel):
+    """Critical gap or missing requirement identified by AI."""
+
+    issue: str
+    importance: str = "Moderate"
+    impact: str
+
+
+class UnclearStatement(BaseModel):
+    """Vague or ambiguous requirement needing clarification."""
+
+    statement: str
+    ambiguity: str
+    clarification_needed: str
+
+
+class RequirementAnalysisResponse(BaseModel):
+    """Structured report returned by the Requirement Analyzer."""
+
+    project_id: str
+    project_title: str
+    summary: str
+    completeness_score: int
+    objectives: list[str] = []
+    functional_requirements: list[FunctionalRequirement] = []
+    non_functional_requirements: list[NonFunctionalRequirement] = []
+    technical_requirements: list[TechnicalRequirement] = []
+    missing_requirements: list[MissingRequirement] = []
+    unclear_statements: list[UnclearStatement] = []
+    recommendations: list[str] = []
+    sources: list[ChatSourceItem] = []
+
+
+class ResearchPaperSummaryResponse(BaseModel):
+    """Structured academic summary returned by the Research Paper Summarizer."""
+
+    document_id: str
+    filename: str
+    title: str
+    abstract_summary: str
+    problem_statement: str
+    methodology: str
+    technologies_used: list[str] = []
+    key_findings: list[str] = []
+    limitations: list[str] = []
+    future_scope: str
+    missing_information: list[str] = []
+    overall_summary: str
+    source_chunk_count: int = 0
+
+
+class VivaQuestionItem(BaseModel):
+    """A single viva defense question with detailed model answer."""
+
+    id: int
+    category: str  # Technical, Architecture, Database & Backend, AI & Implementation
+    difficulty: str  # Beginner, Intermediate, Advanced
+    question: str
+    answer: str
+    key_points: list[str] = []
+    source_reference: str | None = None
+
+
+class VivaQuestionRequest(BaseModel):
+    """Request payload to generate viva questions."""
+
+    difficulty: str = "all"  # all, beginner, intermediate, advanced
+    focus_topic: str | None = None
+
+
+class VivaQuestionsResponse(BaseModel):
+    """List of generated viva questions with answers."""
+
+    project_id: str
+    project_title: str
+    difficulty_filter: str
+    total_questions: int
+    questions: list[VivaQuestionItem] = []
+
+
+class ActivityItem(BaseModel):
+    """Recent student activity item."""
+
+    type: str  # "project_created", "document_uploaded", "chat_message", "analysis_run"
+    title: str
+    description: str
+    timestamp: datetime | str | None = None
+
+
+class DashboardStatsResponse(BaseModel):
+    """Dashboard statistics and activity summary."""
+
+    total_projects: int
+    total_documents: int
+    total_chats: int
+    recent_projects: list[ProjectResponse] = []
+    recent_chats: list[ChatSessionResponse] = []
+    recent_activity: list[ActivityItem] = []
+

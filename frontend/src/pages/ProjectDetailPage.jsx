@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import AppLayout from '../components/AppLayout'
 import { useAuth } from '../context/useAuth'
 import { apiClient } from '../lib/api'
 import { supabase } from '../lib/supabase'
@@ -30,7 +31,7 @@ function parseDescriptionAndTechStack(rawDescription) {
 
 export default function ProjectDetailPage() {
   const { projectId } = useParams()
-  const { user, session, logout } = useAuth()
+  const { user, session } = useAuth()
   const navigate = useNavigate()
 
   const [project, setProject] = useState(null)
@@ -445,41 +446,8 @@ export default function ProjectDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      {/* Top Header */}
-      <header className="bg-white border-b border-slate-200">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <Link
-              to="/dashboard"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-indigo-600 transition"
-            >
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="19" y1="12" x2="5" y2="12" />
-                <polyline points="12 19 5 12 12 5" />
-              </svg>
-              Projects
-            </Link>
-            <span className="text-slate-300">/</span>
-            <span className="font-semibold text-slate-800 truncate max-w-xs sm:max-w-md">
-              {project?.title || 'Project Details'}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={logout}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
-            >
-              Logout
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <AppLayout activeProjectId={projectId} activeProjectTitle={project?.title}>
+      <div className="space-y-6">
         {loading ? (
           <div className="rounded-2xl bg-white border border-slate-200 p-12 text-center">
             <div className="h-8 w-8 mx-auto animate-spin rounded-full border-4 border-indigo-600 border-t-transparent" />
@@ -552,43 +520,73 @@ export default function ProjectDetailPage() {
               </div>
             </section>
 
-            {/* Navigation Tabs (AI Mentor vs Documents) */}
-            <div className="flex border-b border-slate-200 gap-2">
+            {/* Navigation Tabs (AI Mentor vs Documents vs AI Tools) */}
+            <div className="flex flex-wrap border-b border-slate-200 dark:border-slate-800 gap-1 sm:gap-2">
               <button
                 type="button"
                 onClick={() => setActiveTab('chat')}
-                className={`pb-3 px-4 text-sm font-semibold transition border-b-2 flex items-center gap-2 cursor-pointer ${
+                className={`pb-3 px-3.5 text-xs sm:text-sm font-semibold transition border-b-2 flex items-center gap-1.5 cursor-pointer ${
                   activeTab === 'chat'
-                    ? 'border-indigo-600 text-indigo-600'
-                    : 'border-transparent text-slate-500 hover:text-slate-700'
+                    ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
+                    : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                 }`}
               >
                 <svg className="w-4 h-4 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                 </svg>
-                AI Project Mentor
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                AI Mentor
+                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
                   RAG
                 </span>
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab('documents')}
-                className={`pb-3 px-4 text-sm font-semibold transition border-b-2 flex items-center gap-2 cursor-pointer ${
+                className={`pb-3 px-3.5 text-xs sm:text-sm font-semibold transition border-b-2 flex items-center gap-1.5 cursor-pointer ${
                   activeTab === 'documents'
-                    ? 'border-indigo-600 text-indigo-600'
-                    : 'border-transparent text-slate-500 hover:text-slate-700'
+                    ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
+                    : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                 }`}
               >
                 <svg className="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                   <polyline points="14 2 14 8 20 8" />
                 </svg>
-                Documents &amp; Files
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                Documents
+                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                   {project.documents?.length || 0}
                 </span>
               </button>
+              <Link
+                to={`/projects/${projectId}/analyzer`}
+                className="pb-3 px-3.5 text-xs sm:text-sm font-semibold transition border-b-2 border-transparent text-slate-500 hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-400 flex items-center gap-1.5"
+              >
+                <svg className="w-4 h-4 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M9 11l3 3L22 4" />
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                </svg>
+                SRS Analyzer
+              </Link>
+              <Link
+                to={`/projects/${projectId}/summarizer`}
+                className="pb-3 px-3.5 text-xs sm:text-sm font-semibold transition border-b-2 border-transparent text-slate-500 hover:text-amber-600 dark:text-slate-400 dark:hover:text-amber-400 flex items-center gap-1.5"
+              >
+                <svg className="w-4 h-4 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                </svg>
+                Paper Summarizer
+              </Link>
+              <Link
+                to={`/projects/${projectId}/viva`}
+                className="pb-3 px-3.5 text-xs sm:text-sm font-semibold transition border-b-2 border-transparent text-slate-500 hover:text-purple-600 dark:text-slate-400 dark:hover:text-purple-400 flex items-center gap-1.5"
+              >
+                <svg className="w-4 h-4 text-purple-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                  <path d="M6 12v5c3 3 9 3 12 0v-5" />
+                </svg>
+                Viva Prep
+              </Link>
             </div>
 
             {/* Tab 1: AI Mentor Chatbot */}
@@ -776,7 +774,7 @@ export default function ProjectDetailPage() {
             )}
           </>
         )}
-      </main>
+      </div>
 
       {/* Edit Project Modal */}
       {isEditing && (
@@ -878,6 +876,6 @@ export default function ProjectDetailPage() {
           </div>
         </div>
       )}
-    </div>
+    </AppLayout>
   )
 }
