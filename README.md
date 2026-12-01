@@ -115,9 +115,10 @@ flowchart TD
 - **9A. Requirement Analyzer (SRS Audit):** Automated extraction of project objectives, functional, non-functional, and technical requirements; gap detection; unclear statement flags; and structured recommendations.
 - **9B. Research Paper Summarizer:** Structured analysis of research papers covering title, abstract, problem statement, methodology, key findings, limitations, future scope, and missing elements.
 - **9C. Viva Voce Question Simulator:** Simulates university project examination panels with Beginner, Intermediate, and Advanced questions across Architecture, Database, AI/ML, and Technical modules with expandable model answers.
+- **9D. GitHub Repository Analyzer:** Accepts any public GitHub repository URL (optionally aligned with a project), scans source files via GitHub REST API, maps overall architecture/tech stack/flow, and generates a searchable **file-by-file breakdown of every file's purpose and key functions**.
 
 ### Step 10: Complete Full-Stack Integration
-- Unified responsive sidebar navigation across all 12 views:
+- Unified responsive sidebar navigation across all views:
   1. `LandingPage.jsx` (`/`)
   2. `LoginPage.jsx` (`/login`)
   3. `RegisterPage.jsx` (`/register`)
@@ -128,10 +129,11 @@ flowchart TD
   8. `RequirementAnalyzerPage.jsx` (`/analyzer` & `/projects/:projectId/analyzer`)
   9. `ResearchSummarizerPage.jsx` (`/summarizer` & `/projects/:projectId/summarizer`)
   10. `VivaPrepPage.jsx` (`/viva` & `/projects/:projectId/viva`)
-  11. `ProfilePage.jsx` (`/profile`)
-  12. Document Management & File Viewer (Integrated within Project Detail)
+  11. `GitHubAnalyzerPage.jsx` (`/github-analyzer` & `/projects/:projectId/github-analyzer`)
+  12. `ProfilePage.jsx` (`/profile`)
+  13. Document Management & File Viewer (Integrated within Project Detail)
 - System-wide **Dark Mode / Light Mode** toggle powered by `ThemeContext` with localStorage persistence.
-- Complete automated verification: **42/42 backend tests passing**, frontend oxlint clean, and Vite production build verified.
+- Complete automated verification: **49/49 backend tests passing**, frontend oxlint clean, and Vite production build verified.
 
 ---
 

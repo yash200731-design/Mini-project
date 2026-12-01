@@ -80,6 +80,17 @@ export default function AppLayout({ children, activeProjectId = null, activeProj
       ),
     },
     {
+      name: 'GitHub Analyzer',
+      path: activeProjectId ? `/projects/${activeProjectId}/github-analyzer` : '/github-analyzer',
+      badge: 'Repo',
+      icon: (
+        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <polyline points="16 18 22 12 16 6" />
+          <polyline points="8 6 2 12 8 18" />
+        </svg>
+      ),
+    },
+    {
       name: 'Profile',
       path: '/profile',
       icon: (

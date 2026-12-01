@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     chunk_size: int = 500
     chunk_overlap: int = 100
 
+    # Optional GitHub Token for higher API rate limits when analyzing repos
+    github_token: str = ""
+
     model_config = SettingsConfigDict(
         env_file=str(BACKEND_DIR / ".env"),
         env_file_encoding="utf-8",

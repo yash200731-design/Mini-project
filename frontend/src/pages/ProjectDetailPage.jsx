@@ -587,6 +587,16 @@ export default function ProjectDetailPage() {
                 </svg>
                 Viva Prep
               </Link>
+              <Link
+                to={`/projects/${projectId}/github-analyzer`}
+                className="pb-3 px-3.5 text-xs sm:text-sm font-semibold transition border-b-2 border-transparent text-slate-500 hover:text-sky-600 dark:text-slate-400 dark:hover:text-sky-400 flex items-center gap-1.5"
+              >
+                <svg className="w-4 h-4 text-sky-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <polyline points="16 18 22 12 16 6" />
+                  <polyline points="8 6 2 12 8 18" />
+                </svg>
+                GitHub Repo
+              </Link>
             </div>
 
             {/* Tab 1: AI Mentor Chatbot */}

@@ -4,12 +4,15 @@ from fastapi import APIRouter, Depends, status
 from app.core.security import AuthenticatedUser, get_current_user
 from app.schemas import (
     DashboardStatsResponse,
+    GitHubRepoAnalyzeRequest,
+    GitHubRepoAnalyzeResponse,
     RequirementAnalysisResponse,
     ResearchPaperSummaryResponse,
     VivaQuestionRequest,
     VivaQuestionsResponse,
 )
 from app.services.ai_tools_service import (
+    analyze_github_repository,
     analyze_project_requirements,
     get_user_dashboard_stats,
     generate_viva_for_project,
@@ -107,3 +110,54 @@ def api_get_dashboard_stats(
     Step 10: Unified dashboard metrics, project counts, chat sessions, and activity timeline.
     """
     return get_user_dashboard_stats(user_id=current_user.id)
+
+
+@router.post(
+    "/api/ai/github-analyze",
+    response_model=GitHubRepoAnalyzeResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Analyze a GitHub repository and explain the function of each file",
+)
+def api_analyze_github_repo(
+    payload: GitHubRepoAnalyzeRequest,
+    current_user: AuthenticatedUser = Depends(get_current_user),
+):
+    """
+    GitHub Repository Analyzer:
+    Fetches repository structure and source files, analyzes overall architecture
+    (and alignment with an optional academic project), and returns a file-by-file
+    breakdown of purposes and key functions.
+    """
+    return analyze_github_repository(
+        repo_url=payload.repo_url,
+        user_id=current_user.id,
+        project_id=payload.project_id,
+        branch=payload.branch,
+        max_files=payload.max_files,
+    )
+
+
+@router.post(
+    "/api/projects/{project_id}/ai/github-analyze",
+    response_model=GitHubRepoAnalyzeResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Analyze a GitHub repository in context of a specific project",
+)
+def api_analyze_project_github_repo(
+    project_id: str,
+    payload: GitHubRepoAnalyzeRequest,
+    current_user: AuthenticatedUser = Depends(get_current_user),
+):
+    """
+    Project-scoped GitHub Repository Analyzer:
+    Analyzes the provided GitHub repository and evaluates its architecture,
+    file functions, and alignment with the selected project.
+    """
+    return analyze_github_repository(
+        repo_url=payload.repo_url,
+        user_id=current_user.id,
+        project_id=project_id,
+        branch=payload.branch,
+        max_files=payload.max_files,
+    )
+

@@ -474,7 +474,7 @@ export default function DashboardPage() {
           <h2 className="text-xs uppercase font-bold tracking-widest text-slate-500 dark:text-slate-400">
             Quick Launch AI Modules
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
             <Link
               to="/chat"
               className="group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 hover:border-indigo-400 dark:hover:border-indigo-600 transition shadow-xs flex flex-col justify-between"
@@ -565,6 +565,29 @@ export default function DashboardPage() {
               </div>
               <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-purple-600 dark:text-purple-400">
                 Practice Viva →
+              </span>
+            </Link>
+
+            <Link
+              to="/github-analyzer"
+              className="group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 hover:border-sky-400 dark:hover:border-sky-600 transition shadow-xs flex flex-col justify-between"
+            >
+              <div className="space-y-2">
+                <div className="w-10 h-10 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center">
+                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <polyline points="16 18 22 12 16 6" />
+                    <polyline points="8 6 2 12 8 18" />
+                  </svg>
+                </div>
+                <h3 className="font-bold text-slate-900 dark:text-white text-base group-hover:text-sky-600 transition">
+                  GitHub Analyzer
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  Inspect any GitHub repo and get the exact function of every file.
+                </p>
+              </div>
+              <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-sky-600 dark:text-sky-400">
+                Analyze Repo →
               </span>
             </Link>
           </div>

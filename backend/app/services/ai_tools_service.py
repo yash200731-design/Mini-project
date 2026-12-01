@@ -8,10 +8,14 @@ from app.database.supabase_client import get_supabase_admin_client
 from app.schemas import parse_description_and_tech_stack
 from app.services.gemini_service import (
     GeminiNotConfiguredError,
+    GeminiQuotaError,
+    GeminiServiceError,
+    generate_github_repo_analysis,
     generate_requirement_analysis,
     generate_research_summary,
     generate_viva_qa,
 )
+from app.services.github_service import fetch_github_repo_contents, parse_github_url
 from app.services.rag_service import search_similar_chunks
 
 logger = logging.getLogger(__name__)
@@ -246,6 +250,98 @@ def generate_viva_for_project(
         "difficulty_filter": difficulty,
         "total_questions": len(questions),
         "questions": questions,
+    }
+
+
+def analyze_github_repository(
+    repo_url: str,
+    user_id: str,
+    project_id: Optional[str] = None,
+    branch: Optional[str] = None,
+    max_files: int = 60,
+) -> dict[str, Any]:
+    """
+    Orchestrate GitHub Repository Analysis:
+    1. Validate Gemini configuration.
+    2. If project_id is provided, verify project ownership and extract context.
+    3. Parse GitHub URL and fetch repository tree & source file contents.
+    4. Analyze repository architecture and every file's functions via Gemini.
+    """
+    if not settings.is_gemini_configured():
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Google Gemini API is not configured on the backend.",
+        )
+
+    project_title = None
+    project_desc = None
+    project_tech_stack = None
+
+    if project_id:
+        project = _verify_project_ownership(project_id, user_id)
+        project_title = project.get("title")
+        project_desc, project_tech_stack = parse_description_and_tech_stack(
+            project.get("description")
+        )
+
+    owner, repo, url_branch = parse_github_url(repo_url)
+    effective_branch = (branch or "").strip() or url_branch
+
+    repo_data = fetch_github_repo_contents(
+        owner=owner,
+        repo=repo,
+        branch=effective_branch,
+        max_files=max_files,
+    )
+
+    try:
+        ai_result = generate_github_repo_analysis(
+            owner=repo_data["owner"],
+            repo_name=repo_data["repo_name"],
+            branch=repo_data["branch"],
+            repo_description=repo_data.get("description"),
+            primary_language=repo_data.get("primary_language"),
+            eligible_files=repo_data.get("eligible_files", []),
+            files=repo_data.get("files", []),
+            project_title=project_title,
+            project_description=project_desc,
+            project_tech_stack=project_tech_stack,
+        )
+    except GeminiNotConfiguredError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
+    except GeminiQuotaError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=str(exc),
+        ) from exc
+    except GeminiServiceError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=str(exc),
+        ) from exc
+
+    return {
+        "owner": repo_data["owner"],
+        "repo_name": repo_data["repo_name"],
+        "branch": repo_data["branch"],
+        "repo_url": repo_data["repo_url"],
+        "description": repo_data.get("description"),
+        "primary_language": repo_data.get("primary_language"),
+        "stars": repo_data.get("stars", 0),
+        "project_id": project_id,
+        "project_title": project_title,
+        "total_repo_files": repo_data.get("total_repo_files", 0),
+        "analyzed_files_count": len(repo_data.get("files", [])),
+        "skipped_files_count": repo_data.get("skipped_files_count", 0),
+        "architecture_summary": ai_result.get("architecture_summary", ""),
+        "project_alignment": ai_result.get("project_alignment"),
+        "tech_stack": ai_result.get("tech_stack", []),
+        "architecture_flow": ai_result.get("architecture_flow", []),
+        "file_functions": ai_result.get("file_functions", []),
+        "viva_highlights": ai_result.get("viva_highlights", []),
     }
 
 

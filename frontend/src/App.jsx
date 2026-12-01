@@ -6,6 +6,7 @@ import { ThemeProvider } from './context/ThemeContext'
 // Pages
 import AIChatbotPage from './pages/AIChatbotPage'
 import DashboardPage from './pages/DashboardPage'
+import GitHubAnalyzerPage from './pages/GitHubAnalyzerPage'
 import LandingPage from './pages/LandingPage'
 import LoginPage from './pages/LoginPage'
 import ProfilePage from './pages/ProfilePage'
@@ -118,6 +119,23 @@ function App() {
               element={
                 <ProtectedRoute>
                   <VivaPrepPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/github-analyzer"
+              element={
+                <ProtectedRoute>
+                  <GitHubAnalyzerPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/projects/:projectId/github-analyzer"
+              element={
+                <ProtectedRoute>
+                  <GitHubAnalyzerPage />
                 </ProtectedRoute>
               }
             />

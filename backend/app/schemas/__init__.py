@@ -336,3 +336,49 @@ class DashboardStatsResponse(BaseModel):
     recent_chats: list[ChatSessionResponse] = []
     recent_activity: list[ActivityItem] = []
 
+
+# ==========================================
+# GitHub Repository Analyzer Schemas
+# ==========================================
+
+
+class GitHubRepoAnalyzeRequest(BaseModel):
+    """Request payload to analyze a public GitHub repository."""
+
+    repo_url: str = Field(..., min_length=3, max_length=500)
+    project_id: str | None = None
+    branch: str | None = Field(default=None, max_length=150)
+    max_files: int = Field(default=60, ge=5, le=120)
+
+
+class GitHubFileFunctionItem(BaseModel):
+    """Detailed analysis of a single repository file and its functions."""
+
+    file_path: str
+    category: str = "Source File"
+    purpose: str
+    key_functions: list[str] = []
+    dependencies: list[str] = []
+
+
+class GitHubRepoAnalyzeResponse(BaseModel):
+    """Structured analysis of a GitHub repository with per-file breakdown."""
+
+    owner: str
+    repo_name: str
+    branch: str
+    repo_url: str
+    description: str | None = None
+    primary_language: str | None = None
+    stars: int = 0
+    project_id: str | None = None
+    project_title: str | None = None
+    total_repo_files: int = 0
+    analyzed_files_count: int = 0
+    skipped_files_count: int = 0
+    architecture_summary: str
+    project_alignment: str | None = None
+    tech_stack: list[str] = []
+    architecture_flow: list[str] = []
+    file_functions: list[GitHubFileFunctionItem] = []
+    viva_highlights: list[str] = []
