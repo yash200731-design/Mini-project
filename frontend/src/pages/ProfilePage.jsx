@@ -89,14 +89,14 @@ export default function ProfilePage() {
         {/* Identity Card */}
         <div className="pm-card p-6 sm:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5">
-            <div className="w-20 h-20 rounded-2xl bg-[var(--pm-primary)] flex items-center justify-center text-[#FAF9F6] font-heading text-2xl font-bold shrink-0">
+            <div className="w-20 h-20 rounded-2xl bg-[var(--pm-primary)] flex items-center justify-center text-[#FAF7F6] font-heading text-2xl font-bold shrink-0">
               {initials}
             </div>
 
             <div className="space-y-1 text-center sm:text-left flex-1 min-w-0">
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
                 <h2 className="font-heading text-xl font-bold text-[var(--pm-text)]">{fullName}</h2>
-                <span className="text-[11px] font-semibold uppercase tracking-wider bg-[var(--pm-sage)] text-[var(--pm-primary)] px-2.5 py-0.5 rounded-full border border-[var(--pm-sage-border)]">
+                <span className="text-[11px] font-semibold uppercase tracking-wider bg-[var(--pm-rose)] text-[var(--pm-accent-ink)] px-2.5 py-0.5 rounded-full border border-[var(--pm-rose-border)]">
                   Active Scholar
                 </span>
               </div>
@@ -109,7 +109,7 @@ export default function ProfilePage() {
 
           {/* Academic Stats Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-5 border-t border-[var(--pm-border)]">
-            <div className="rounded-xl bg-[var(--pm-sage)]/60 border border-[var(--pm-sage-border)] p-4 text-center space-y-1">
+            <div className="rounded-xl bg-[var(--pm-rose)]/65 border border-[var(--pm-rose-border)] p-4 text-center space-y-1">
               <div className="font-heading text-2xl font-bold text-[var(--pm-primary)]">
                 {loadingStats ? '...' : stats.total_projects}
               </div>
@@ -118,7 +118,7 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            <div className="rounded-xl bg-[var(--pm-sage)]/60 border border-[var(--pm-sage-border)] p-4 text-center space-y-1">
+            <div className="rounded-xl bg-[var(--pm-rose)]/65 border border-[var(--pm-rose-border)] p-4 text-center space-y-1">
               <div className="font-heading text-2xl font-bold text-[var(--pm-primary)]">
                 {loadingStats ? '...' : stats.total_documents}
               </div>
@@ -127,8 +127,8 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            <div className="rounded-xl bg-[var(--pm-lavender-soft)] border border-[var(--pm-lavender-border)] p-4 text-center space-y-1">
-              <div className="font-heading text-2xl font-bold text-[var(--pm-lavender-ink)]">
+            <div className="rounded-xl bg-[var(--pm-accent-soft)] border border-[var(--pm-accent-border)] p-4 text-center space-y-1">
+              <div className="font-heading text-2xl font-bold text-[var(--pm-accent-ink)]">
                 {loadingStats ? '...' : stats.total_messages}
               </div>
               <div className="text-xs font-semibold text-[var(--pm-text)]">
@@ -148,7 +148,7 @@ export default function ProfilePage() {
                 Appearance Theme
               </div>
               <div className="text-xs text-[var(--pm-text-muted)]">
-                Switch between Warm Ivory (default) and Deep Forest Dark Mode.
+                Switch between Porcelain (default) and Deep Charcoal Dark Mode.
               </div>
             </div>
             <button
@@ -156,7 +156,7 @@ export default function ProfilePage() {
               onClick={toggleTheme}
               className="pm-btn-secondary inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold cursor-pointer shrink-0"
             >
-              <span>{isDark ? 'Warm Ivory Mode' : 'Dark Mode'}</span>
+              <span>{isDark ? 'Porcelain Mode' : 'Dark Mode'}</span>
             </button>
           </div>
 
@@ -169,8 +169,8 @@ export default function ProfilePage() {
                 Protected by Supabase JWT and Row-Level Security (RLS).
               </div>
             </div>
-            <span className="text-xs font-semibold text-[var(--pm-primary)] bg-[var(--pm-sage)] border border-[var(--pm-sage-border)] px-2.5 py-1 rounded-full flex items-center gap-1.5 shrink-0">
-              <span className="w-2 h-2 rounded-full bg-[var(--pm-primary)]" />
+            <span className="text-xs font-semibold text-[var(--pm-accent-ink)] bg-[var(--pm-rose)] border border-[var(--pm-rose-border)] px-2.5 py-1 rounded-full flex items-center gap-1.5 shrink-0">
+              <span className="w-2 h-2 rounded-full bg-[var(--pm-accent)]" />
               Secure Session
             </span>
           </div>
@@ -187,7 +187,7 @@ export default function ProfilePage() {
           <button
             type="button"
             onClick={logout}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#FDF2F2] border border-[#EED5D5] px-4 py-2 text-xs font-semibold text-[#8B3A3A] hover:bg-[#F9E6E6] transition-colors cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--pm-danger-bg)] border border-[var(--pm-danger-border)] px-4 py-2 text-xs font-semibold text-[var(--pm-danger-text)] hover:opacity-90 transition-opacity cursor-pointer"
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />

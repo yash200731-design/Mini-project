@@ -83,7 +83,7 @@ export default function AIChatbotPage() {
         {/* Header with Project Selector */}
         <div className="pm-card flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 sm:p-5">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[var(--pm-lavender-soft)] border border-[var(--pm-lavender-border)] flex items-center justify-center text-[var(--pm-lavender-ink)] shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[var(--pm-accent-soft)] border border-[var(--pm-accent-border)] flex items-center justify-center text-[var(--pm-accent-ink)] shrink-0">
               <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                 <path d="M12 7v2" />
@@ -124,12 +124,12 @@ export default function AIChatbotPage() {
         {/* Loading / Empty / Main Chatbot */}
         {loadingProjects ? (
           <div className="flex flex-col items-center justify-center py-24 text-[var(--pm-text-muted)]">
-            <div className="h-8 w-8 animate-spin rounded-full border-3 border-[var(--pm-primary)] border-t-transparent mb-3" />
+            <div className="h-8 w-8 animate-spin rounded-full border-3 border-[var(--pm-accent)] border-t-transparent mb-3" />
             <p className="text-sm">Connecting to academic mentor...</p>
           </div>
         ) : projects.length === 0 ? (
           <div className="pm-card border-dashed p-12 text-center">
-            <div className="w-12 h-12 mx-auto rounded-xl bg-[var(--pm-sage)] border border-[var(--pm-sage-border)] flex items-center justify-center text-[var(--pm-primary)] mb-3">
+            <div className="w-12 h-12 mx-auto rounded-xl bg-[var(--pm-rose)] border border-[var(--pm-rose-border)] flex items-center justify-center text-[var(--pm-accent-ink)] mb-3">
               <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
                 <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
               </svg>

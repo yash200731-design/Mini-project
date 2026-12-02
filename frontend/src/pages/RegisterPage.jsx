@@ -15,7 +15,6 @@ export default function RegisterPage() {
   const [successMessage, setSuccessMessage] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
-  // Redirect already authenticated students directly to the dashboard
   if (session && user) {
     return <Navigate to="/dashboard" replace />
   }
@@ -98,7 +97,7 @@ export default function RegisterPage() {
         {errorMessage && (
           <div
             role="alert"
-            className="rounded-xl border border-[#EED5D5] bg-[#FDF2F2] px-4 py-3 text-sm text-[#8B3A3A]"
+            className="rounded-xl border border-[var(--pm-danger-border)] bg-[var(--pm-danger-bg)] px-4 py-3 text-sm text-[var(--pm-danger-text)]"
           >
             {errorMessage}
           </div>
@@ -107,7 +106,7 @@ export default function RegisterPage() {
         {successMessage && (
           <div
             role="status"
-            className="rounded-xl border border-[var(--pm-sage-border)] bg-[var(--pm-sage)] px-4 py-3 text-sm text-[var(--pm-text)]"
+            className="rounded-xl border border-[var(--pm-rose-border)] bg-[var(--pm-rose)] px-4 py-3 text-sm text-[var(--pm-text)]"
           >
             {successMessage}
           </div>
@@ -177,7 +176,7 @@ export default function RegisterPage() {
           className="pm-btn-primary w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold disabled:opacity-60 cursor-pointer mt-2"
         >
           {submitting && (
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#FAF9F6] border-t-transparent" />
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#FAF7F6] border-t-transparent" />
           )}
           {submitting ? 'Creating account...' : 'Create Account'}
         </button>

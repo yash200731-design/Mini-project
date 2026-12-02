@@ -356,7 +356,6 @@ export default function DashboardPage() {
     user?.email?.split('@')[0] ||
     'Student'
 
-  // Calculated viva readiness score (0 - 100%)
   const vivaReadiness = Math.min(
     100,
     Math.round(
@@ -438,11 +437,11 @@ export default function DashboardPage() {
   return (
     <AppLayout>
       <div className="space-y-8">
-        {/* Welcome Banner (Soft Sage 20% Accent Surface) */}
-        <section className="pm-sage-surface rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+        {/* Welcome Banner (Dusty Rose 20% Secondary Surface) */}
+        <section className="pm-rose-surface rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <span className="pm-lavender-pill inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--pm-lavender-ink)]" />
+            <span className="pm-burgundy-pill inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--pm-accent)]" />
               Academic Dashboard
             </span>
             <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[var(--pm-text)] tracking-tight leading-tight">
@@ -459,7 +458,7 @@ export default function DashboardPage() {
               setShowCreateModal(true)
               setCreateError('')
             }}
-            className="pm-btn-primary shrink-0 inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold cursor-pointer"
+            className="pm-btn-primary shrink-0 inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold cursor-pointer"
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
               <path d="M12 5v14M5 12h14" />
@@ -473,7 +472,7 @@ export default function DashboardPage() {
           <div className="pm-card p-5 space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-[var(--pm-text-muted)]">Total Projects</span>
-              <div className="w-8 h-8 rounded-xl bg-[var(--pm-sage)] border border-[var(--pm-sage-border)] text-[var(--pm-primary)] flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-[var(--pm-rose)] border border-[var(--pm-rose-border)] text-[var(--pm-accent-ink)] flex items-center justify-center">
                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
                   <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
                 </svg>
@@ -488,7 +487,7 @@ export default function DashboardPage() {
           <div className="pm-card p-5 space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-[var(--pm-text-muted)]">Indexed Docs</span>
-              <div className="w-8 h-8 rounded-xl bg-[var(--pm-sage)] border border-[var(--pm-sage-border)] text-[var(--pm-primary)] flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-[var(--pm-rose)] border border-[var(--pm-rose-border)] text-[var(--pm-accent-ink)] flex items-center justify-center">
                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                   <polyline points="14 2 14 8 20 8" />
@@ -504,7 +503,7 @@ export default function DashboardPage() {
           <div className="pm-card p-5 space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-[var(--pm-text-muted)]">AI Queries</span>
-              <div className="w-8 h-8 rounded-xl bg-[var(--pm-lavender-soft)] border border-[var(--pm-lavender-border)] text-[var(--pm-lavender-ink)] flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-[var(--pm-accent-soft)] border border-[var(--pm-accent-border)] text-[var(--pm-accent-ink)] flex items-center justify-center">
                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
                   <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                 </svg>
@@ -519,7 +518,7 @@ export default function DashboardPage() {
           <div className="pm-card p-5 space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-[var(--pm-text-muted)]">Viva Readiness</span>
-              <div className="w-8 h-8 rounded-xl bg-[var(--pm-lavender-soft)] border border-[var(--pm-lavender-border)] text-[var(--pm-lavender-ink)] flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-[var(--pm-accent-soft)] border border-[var(--pm-accent-border)] text-[var(--pm-accent-ink)] flex items-center justify-center">
                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
                   <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
                   <path d="M6 12v5c3 3 9 3 12 0v-5" />
@@ -529,9 +528,9 @@ export default function DashboardPage() {
             <div className="font-heading text-2xl sm:text-3xl font-bold text-[var(--pm-text)]">
               {vivaReadiness}%
             </div>
-            <div className="w-full bg-[var(--pm-sage)] h-1.5 rounded-full overflow-hidden">
+            <div className="w-full bg-[var(--pm-rose)] h-1.5 rounded-full overflow-hidden">
               <div
-                className="bg-[var(--pm-primary)] h-full rounded-full transition-all duration-500"
+                className="bg-[var(--pm-accent)] h-full rounded-full transition-all duration-500"
                 style={{ width: `${vivaReadiness}%` }}
               />
             </div>
@@ -551,14 +550,14 @@ export default function DashboardPage() {
               <Link
                 key={mod.to}
                 to={mod.to}
-                className="group pm-card p-5 hover:border-[var(--pm-primary)]/45 transition-all duration-200 flex flex-col justify-between"
+                className="group pm-card p-5 hover:border-[var(--pm-accent-border)] hover:bg-[var(--pm-hover)]/45 transition-all duration-200 flex flex-col justify-between"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <div className="w-9 h-9 rounded-xl bg-[var(--pm-sage)] border border-[var(--pm-sage-border)] text-[var(--pm-primary)] flex items-center justify-center">
+                    <div className="w-9 h-9 rounded-xl bg-[var(--pm-rose)] border border-[var(--pm-rose-border)] text-[var(--pm-accent-ink)] flex items-center justify-center">
                       {mod.icon}
                     </div>
-                    <span className="pm-lavender-pill text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider">
+                    <span className="pm-burgundy-pill text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider">
                       {mod.tag}
                     </span>
                   </div>
@@ -571,7 +570,7 @@ export default function DashboardPage() {
                     </p>
                   </div>
                 </div>
-                <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[var(--pm-primary)]">
+                <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[var(--pm-accent)]">
                   {mod.cta}
                   <span className="transition-transform duration-150 group-hover:translate-x-0.5">&rarr;</span>
                 </span>
@@ -595,7 +594,7 @@ export default function DashboardPage() {
           </div>
 
           {projectError && (
-            <div className="rounded-xl border border-[#EED5D5] bg-[#FDF2F2] p-4 text-sm text-[#8B3A3A] flex items-center justify-between">
+            <div className="rounded-xl border border-[var(--pm-danger-border)] bg-[var(--pm-danger-bg)] p-4 text-sm text-[var(--pm-danger-text)] flex items-center justify-between">
               <span>{projectError}</span>
               <button
                 type="button"
@@ -614,15 +613,15 @@ export default function DashboardPage() {
                   key={n}
                   className="pm-card p-6 space-y-3 animate-pulse"
                 >
-                  <div className="h-5 bg-[var(--pm-sage)] rounded-md w-3/4" />
-                  <div className="h-4 bg-[var(--pm-sage)]/60 rounded-md w-full" />
-                  <div className="h-4 bg-[var(--pm-sage)]/60 rounded-md w-1/2" />
+                  <div className="h-5 bg-[var(--pm-rose)] rounded-md w-3/4" />
+                  <div className="h-4 bg-[var(--pm-rose)]/60 rounded-md w-full" />
+                  <div className="h-4 bg-[var(--pm-rose)]/60 rounded-md w-1/2" />
                 </div>
               ))}
             </div>
           ) : projects.length === 0 ? (
             <div className="pm-card border-dashed p-10 text-center space-y-3">
-              <div className="h-12 w-12 mx-auto rounded-2xl bg-[var(--pm-sage)] border border-[var(--pm-sage-border)] text-[var(--pm-primary)] flex items-center justify-center">
+              <div className="h-12 w-12 mx-auto rounded-2xl bg-[var(--pm-rose)] border border-[var(--pm-rose-border)] text-[var(--pm-accent-ink)] flex items-center justify-center">
                 <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                   <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
                 </svg>
@@ -649,7 +648,7 @@ export default function DashboardPage() {
               {projects.slice(0, 3).map((project) => (
                 <div
                   key={project.id}
-                  className="pm-card p-5 hover:border-[var(--pm-sage-border)] transition-all duration-200 flex flex-col justify-between"
+                  className="pm-card p-5 hover:border-[var(--pm-rose-border)] transition-all duration-200 flex flex-col justify-between"
                 >
                   <div className="space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
@@ -658,7 +657,7 @@ export default function DashboardPage() {
                           {project.title}
                         </Link>
                       </h3>
-                      <span className="shrink-0 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[var(--pm-sage)] text-[var(--pm-text)] border border-[var(--pm-sage-border)]">
+                      <span className="shrink-0 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[var(--pm-rose)] text-[var(--pm-text)] border border-[var(--pm-rose-border)]">
                         {project.document_count} {project.document_count === 1 ? 'doc' : 'docs'}
                       </span>
                     </div>
@@ -681,7 +680,7 @@ export default function DashboardPage() {
                       <button
                         type="button"
                         onClick={() => openEditModal(project)}
-                        className="p-1.5 rounded-lg text-[var(--pm-text-muted)] hover:text-[var(--pm-text)] hover:bg-[var(--pm-sage)] transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg text-[var(--pm-text-muted)] hover:text-[var(--pm-text)] hover:bg-[var(--pm-hover)] transition-colors cursor-pointer"
                         title="Edit project"
                       >
                         <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -693,7 +692,7 @@ export default function DashboardPage() {
                       <button
                         type="button"
                         onClick={() => setProjectToDelete(project)}
-                        className="p-1.5 rounded-lg text-[var(--pm-text-muted)] hover:text-[#8B3A3A] hover:bg-[#FDF2F2] transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg text-[var(--pm-text-muted)] hover:text-[var(--pm-danger-text)] hover:bg-[var(--pm-danger-bg)] transition-colors cursor-pointer"
                         title="Delete project"
                       >
                         <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -704,7 +703,7 @@ export default function DashboardPage() {
 
                       <Link
                         to={`/projects/${project.id}`}
-                        className="ml-1 inline-flex items-center gap-1 rounded-lg bg-[var(--pm-primary)] px-3 py-1.5 text-xs font-semibold text-[#FAF9F6] hover:bg-[var(--pm-primary-hover)] transition-colors"
+                        className="ml-1 inline-flex items-center gap-1 rounded-lg bg-[var(--pm-primary)] px-3 py-1.5 text-xs font-semibold text-[#FAF7F6] hover:bg-[var(--pm-primary-hover)] transition-colors"
                       >
                         Open
                         <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -728,7 +727,7 @@ export default function DashboardPage() {
             <div className="space-y-3">
               {stats.recent_activities.map((act, idx) => (
                 <div key={idx} className="flex items-start gap-3 text-xs">
-                  <div className="w-2 h-2 rounded-full bg-[var(--pm-lavender)] mt-1.5 shrink-0" />
+                  <div className="w-2 h-2 rounded-full bg-[var(--pm-accent)] mt-1.5 shrink-0" />
                   <div className="flex-1 min-w-0">
                     <p className="text-[var(--pm-text)] font-medium">
                       {act.title}
@@ -745,7 +744,7 @@ export default function DashboardPage() {
 
         {/* Create Project Modal */}
         {showCreateModal && (
-          <div className="fixed inset-0 z-50 bg-[#303B35]/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 bg-[var(--pm-scrim)] flex items-center justify-center p-4">
             <div className="pm-card max-w-md w-full p-6 space-y-4 shadow-xl">
               <div className="flex items-center justify-between">
                 <h3 className="font-heading text-lg font-bold text-[var(--pm-text)]">Create Academic Project</h3>
@@ -759,7 +758,7 @@ export default function DashboardPage() {
               </div>
 
               {createError && (
-                <div className="rounded-xl bg-[#FDF2F2] border border-[#EED5D5] p-3 text-xs text-[#8B3A3A]">
+                <div className="rounded-xl bg-[var(--pm-danger-bg)] border border-[var(--pm-danger-border)] p-3 text-xs text-[var(--pm-danger-text)]">
                   {createError}
                 </div>
               )}
@@ -828,7 +827,7 @@ export default function DashboardPage() {
 
         {/* Edit Project Modal */}
         {editingProject && (
-          <div className="fixed inset-0 z-50 bg-[#303B35]/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 bg-[var(--pm-scrim)] flex items-center justify-center p-4">
             <div className="pm-card max-w-md w-full p-6 space-y-4 shadow-xl">
               <div className="flex items-center justify-between">
                 <h3 className="font-heading text-lg font-bold text-[var(--pm-text)]">Edit Academic Project</h3>
@@ -842,7 +841,7 @@ export default function DashboardPage() {
               </div>
 
               {editError && (
-                <div className="rounded-xl bg-[#FDF2F2] border border-[#EED5D5] p-3 text-xs text-[#8B3A3A]">
+                <div className="rounded-xl bg-[var(--pm-danger-bg)] border border-[var(--pm-danger-border)] p-3 text-xs text-[var(--pm-danger-text)]">
                   {editError}
                 </div>
               )}
@@ -908,7 +907,7 @@ export default function DashboardPage() {
 
         {/* Delete Confirmation Modal */}
         {projectToDelete && (
-          <div className="fixed inset-0 z-50 bg-[#303B35]/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 bg-[var(--pm-scrim)] flex items-center justify-center p-4">
             <div className="pm-card max-w-sm w-full p-6 space-y-4 shadow-xl">
               <h3 className="font-heading text-lg font-bold text-[var(--pm-text)]">Delete Project</h3>
               <p className="text-sm text-[var(--pm-text-muted)] leading-relaxed">
@@ -926,7 +925,7 @@ export default function DashboardPage() {
                   type="button"
                   disabled={deleting}
                   onClick={handleDeleteProject}
-                  className="rounded-xl px-4 py-2 text-xs font-semibold bg-[#8B3A3A] text-[#FAF9F6] hover:bg-[#752E2E] disabled:opacity-50 cursor-pointer transition-colors"
+                  className="rounded-xl px-4 py-2 text-xs font-semibold bg-[var(--pm-danger-btn)] text-[#FAF7F6] hover:bg-[var(--pm-danger-btn-hover)] disabled:opacity-50 cursor-pointer transition-colors"
                 >
                   {deleting ? 'Deleting...' : 'Delete'}
                 </button>

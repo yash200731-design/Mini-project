@@ -176,7 +176,7 @@ ${summary.overall_summary}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[var(--pm-border)] pb-5">
           <div>
             <div className="flex items-center gap-2">
-              <span className="pm-lavender-pill text-[10px] uppercase font-semibold tracking-wider px-2.5 py-0.5 rounded-full">
+              <span className="pm-burgundy-pill text-[10px] uppercase font-semibold tracking-wider px-2.5 py-0.5 rounded-full">
                 Step 9B &bull; AI Module
               </span>
               <span className="text-xs text-[var(--pm-text-muted)]">Literature Review &amp; Paper Synthesis</span>
@@ -232,25 +232,24 @@ ${summary.overall_summary}
               disabled={!selectedDocId || loading}
               className="pm-btn-primary px-4 py-2 text-xs font-semibold disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
             >
-              {loading && <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#FAF9F6] border-t-transparent" />}
+              {loading && <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#FAF7F6] border-t-transparent" />}
               {loading ? 'Synthesizing...' : 'Summarize Paper'}
             </button>
           </div>
         </div>
 
         {error && (
-          <div className="rounded-xl border border-[#EED5D5] bg-[#FDF2F2] p-4 text-xs text-[#8B3A3A]">
+          <div className="rounded-xl border border-[var(--pm-danger-border)] bg-[var(--pm-danger-bg)] p-4 text-xs text-[var(--pm-danger-text)]">
             {error}
           </div>
         )}
 
-        {/* If no documents exist in project */}
         {documents.length === 0 && !loadingDocs && (
-          <div className="rounded-2xl border border-[#EFE0BF] bg-[#FDF6E9] p-6 text-center space-y-2.5">
-            <p className="font-heading text-sm font-bold text-[#7A541C]">
+          <div className="rounded-2xl border border-[var(--pm-warn-border)] bg-[var(--pm-warn-bg)] p-6 text-center space-y-2.5">
+            <p className="font-heading text-sm font-bold text-[var(--pm-warn-text)]">
               No documents found in &ldquo;{currentProject?.title}&rdquo;
             </p>
-            <p className="text-xs text-[#5C492B]">
+            <p className="text-xs text-[var(--pm-warn-text)] opacity-90">
               Upload your research paper (.pdf, .docx, .txt) in the project&apos;s Documents tab to summarize it.
             </p>
             {selectedProjectId && (
@@ -264,10 +263,9 @@ ${summary.overall_summary}
           </div>
         )}
 
-        {/* Empty State */}
         {!summary && !loading && documents.length > 0 && (
           <div className="pm-card border-dashed p-12 text-center space-y-3">
-            <div className="w-12 h-12 mx-auto rounded-2xl bg-[var(--pm-sage)] border border-[var(--pm-sage-border)] flex items-center justify-center text-[var(--pm-primary)]">
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-[var(--pm-rose)] border border-[var(--pm-rose-border)] flex items-center justify-center text-[var(--pm-accent-ink)]">
               <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                 <polyline points="14 2 14 8 20 8" />
@@ -289,13 +287,11 @@ ${summary.overall_summary}
           </div>
         )}
 
-        {/* Structured Summary Cards */}
         {summary && (
           <div className="space-y-6">
-            {/* Title & Copy Bar */}
             <div className="pm-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="space-y-1.5">
-                <span className="pm-lavender-pill inline-block text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+                <span className="pm-burgundy-pill inline-block text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
                   {summary.filename}
                 </span>
                 <h2 className="font-heading text-xl font-bold text-[var(--pm-text)]">
@@ -319,7 +315,6 @@ ${summary.overall_summary}
               </button>
             </div>
 
-            {/* Abstract & Problem Statement Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="pm-card p-5 space-y-2">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--pm-primary)]">
@@ -331,7 +326,7 @@ ${summary.overall_summary}
               </div>
 
               <div className="pm-card p-5 space-y-2">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--pm-lavender-ink)]">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--pm-accent-ink)]">
                   Problem Statement
                 </h3>
                 <p className="text-xs sm:text-sm text-[var(--pm-text-muted)] leading-relaxed">
@@ -340,7 +335,6 @@ ${summary.overall_summary}
               </div>
             </div>
 
-            {/* Methodology & Tech Stack */}
             <div className="pm-card p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-heading text-sm font-bold text-[var(--pm-text)]">
@@ -359,7 +353,7 @@ ${summary.overall_summary}
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     {summary.technologies_used.map((tech, i) => (
-                      <span key={i} className="px-2.5 py-0.5 rounded-full bg-[var(--pm-sage)]/70 text-[var(--pm-text)] text-xs font-medium border border-[var(--pm-sage-border)]">
+                      <span key={i} className="px-2.5 py-0.5 rounded-full bg-[var(--pm-rose)]/75 text-[var(--pm-text)] text-xs font-medium border border-[var(--pm-rose-border)]">
                         {tech}
                       </span>
                     ))}
@@ -368,7 +362,6 @@ ${summary.overall_summary}
               )}
             </div>
 
-            {/* Key Findings vs Limitations */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="pm-card p-5 space-y-3">
                 <h3 className="font-heading text-sm font-bold text-[var(--pm-primary)] flex items-center gap-2">
@@ -380,7 +373,7 @@ ${summary.overall_summary}
                 <ul className="space-y-2">
                   {(summary.key_findings || []).map((f, i) => (
                     <li key={i} className="text-xs text-[var(--pm-text-muted)] flex items-start gap-2 leading-relaxed">
-                      <span className="text-[var(--pm-primary)] font-bold">&bull;</span>
+                      <span className="text-[var(--pm-accent)] font-bold">&bull;</span>
                       <span>{f}</span>
                     </li>
                   ))}
@@ -388,7 +381,7 @@ ${summary.overall_summary}
               </div>
 
               <div className="pm-card p-5 space-y-3">
-                <h3 className="font-heading text-sm font-bold text-[#7A541C] flex items-center gap-2">
+                <h3 className="font-heading text-sm font-bold text-[var(--pm-warn-text)] flex items-center gap-2">
                   <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <circle cx="12" cy="12" r="10" />
                     <line x1="12" y1="8" x2="12" y2="12" />
@@ -399,7 +392,7 @@ ${summary.overall_summary}
                 <ul className="space-y-2">
                   {(summary.limitations || []).map((l, i) => (
                     <li key={i} className="text-xs text-[var(--pm-text-muted)] flex items-start gap-2 leading-relaxed">
-                      <span className="text-[#7A541C] font-bold">&bull;</span>
+                      <span className="text-[var(--pm-warn-text)] font-bold">&bull;</span>
                       <span>{l}</span>
                     </li>
                   ))}
@@ -407,10 +400,9 @@ ${summary.overall_summary}
               </div>
             </div>
 
-            {/* Future Scope */}
             {summary.future_scope && (
               <div className="pm-card p-5 space-y-2">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--pm-lavender-ink)]">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--pm-accent-ink)]">
                   Future Scope &amp; Extensions
                 </h3>
                 <p className="text-xs sm:text-sm text-[var(--pm-text-muted)] leading-relaxed">
@@ -419,9 +411,8 @@ ${summary.overall_summary}
               </div>
             )}
 
-            {/* Missing Information Notice */}
             {summary.missing_information && summary.missing_information.length > 0 && (
-              <div className="rounded-2xl bg-[var(--pm-sage)]/45 border border-[var(--pm-sage-border)] p-4 text-xs space-y-1.5">
+              <div className="rounded-2xl bg-[var(--pm-rose)]/55 border border-[var(--pm-rose-border)] p-4 text-xs space-y-1.5">
                 <span className="font-semibold text-[var(--pm-text)] block">
                   Information Missing from Document Excerpt (Not Hallucinated):
                 </span>

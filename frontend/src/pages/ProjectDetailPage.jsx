@@ -39,7 +39,6 @@ export default function ProjectDetailPage() {
   const [error, setError] = useState('')
   const [activeTab, setActiveTab] = useState('chat') // 'chat' | 'documents'
 
-  // Edit project state
   const [isEditing, setIsEditing] = useState(false)
   const [editTitle, setEditTitle] = useState('')
   const [editDesc, setEditDesc] = useState('')
@@ -47,20 +46,15 @@ export default function ProjectDetailPage() {
   const [updatingProject, setUpdatingProject] = useState(false)
   const [editError, setEditError] = useState('')
 
-  // Delete project state
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [deletingProject, setDeletingProject] = useState(false)
 
-  // Document upload state
   const [selectedFile, setSelectedFile] = useState(null)
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState('')
   const [uploadSuccess, setUploadSuccess] = useState('')
 
-  // Document deletion state
   const [deletingDocId, setDeletingDocId] = useState(null)
-
-  // Document download state
   const [downloadingDocId, setDownloadingDocId] = useState(null)
 
   const token = session?.access_token
@@ -445,12 +439,12 @@ export default function ProjectDetailPage() {
       <div className="space-y-6">
         {loading ? (
           <div className="pm-card p-12 text-center">
-            <div className="h-8 w-8 mx-auto animate-spin rounded-full border-3 border-[var(--pm-primary)] border-t-transparent" />
+            <div className="h-8 w-8 mx-auto animate-spin rounded-full border-3 border-[var(--pm-accent)] border-t-transparent" />
             <p className="mt-3 text-sm text-[var(--pm-text-muted)]">Loading project details...</p>
           </div>
         ) : error ? (
-          <div className="rounded-2xl bg-[#FDF2F2] border border-[#EED5D5] p-6 text-center">
-            <p className="text-sm font-semibold text-[#8B3A3A]">{error}</p>
+          <div className="rounded-2xl bg-[var(--pm-danger-bg)] border border-[var(--pm-danger-border)] p-6 text-center">
+            <p className="text-sm font-semibold text-[var(--pm-danger-text)]">{error}</p>
             <Link
               to="/dashboard"
               className="pm-btn-primary mt-4 inline-block px-4 py-2 text-sm font-medium"
@@ -465,11 +459,11 @@ export default function ProjectDetailPage() {
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                 <div className="space-y-2.5 max-w-2xl">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="pm-lavender-pill inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+                    <span className="pm-burgundy-pill inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
                       Academic Project
                     </span>
                     {project.tech_stack && (
-                      <span className="inline-block text-xs font-medium text-[var(--pm-text)] bg-[var(--pm-sage)] border border-[var(--pm-sage-border)] px-2.5 py-0.5 rounded-full">
+                      <span className="inline-block text-xs font-medium text-[var(--pm-text)] bg-[var(--pm-rose)] border border-[var(--pm-rose-border)] px-2.5 py-0.5 rounded-full">
                         {project.tech_stack}
                       </span>
                     )}
@@ -503,7 +497,7 @@ export default function ProjectDetailPage() {
                   <button
                     type="button"
                     onClick={() => setShowDeleteConfirm(true)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#EED5D5] bg-[var(--pm-card)] px-3 py-1.5 text-xs font-semibold text-[#8B3A3A] hover:bg-[#FDF2F2] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--pm-danger-border)] bg-[var(--pm-card)] px-3 py-1.5 text-xs font-semibold text-[var(--pm-danger-text)] hover:bg-[var(--pm-danger-bg)] transition-colors cursor-pointer"
                   >
                     <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <polyline points="3 6 5 6 21 6" />
@@ -522,15 +516,15 @@ export default function ProjectDetailPage() {
                 onClick={() => setActiveTab('chat')}
                 className={`pb-3 px-3.5 text-xs sm:text-sm font-semibold transition-colors border-b-2 flex items-center gap-1.5 cursor-pointer ${
                   activeTab === 'chat'
-                    ? 'border-[var(--pm-primary)] text-[var(--pm-text)]'
+                    ? 'border-[var(--pm-accent)] text-[var(--pm-text)]'
                     : 'border-transparent text-[var(--pm-text-muted)] hover:text-[var(--pm-text)]'
                 }`}
               >
-                <svg className="w-4 h-4 text-[var(--pm-primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <svg className="w-4 h-4 text-[var(--pm-accent)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                 </svg>
                 AI Mentor
-                <span className="pm-lavender-pill text-[10px] font-semibold px-2 py-0.5 rounded-full">
+                <span className="pm-burgundy-pill text-[10px] font-semibold px-2 py-0.5 rounded-full">
                   RAG
                 </span>
               </button>
@@ -539,7 +533,7 @@ export default function ProjectDetailPage() {
                 onClick={() => setActiveTab('documents')}
                 className={`pb-3 px-3.5 text-xs sm:text-sm font-semibold transition-colors border-b-2 flex items-center gap-1.5 cursor-pointer ${
                   activeTab === 'documents'
-                    ? 'border-[var(--pm-primary)] text-[var(--pm-text)]'
+                    ? 'border-[var(--pm-accent)] text-[var(--pm-text)]'
                     : 'border-transparent text-[var(--pm-text-muted)] hover:text-[var(--pm-text)]'
                 }`}
               >
@@ -548,7 +542,7 @@ export default function ProjectDetailPage() {
                   <polyline points="14 2 14 8 20 8" />
                 </svg>
                 Documents
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--pm-sage)] text-[var(--pm-text)] border border-[var(--pm-sage-border)]">
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--pm-rose)] text-[var(--pm-text)] border border-[var(--pm-rose-border)]">
                   {project.documents?.length || 0}
                 </span>
               </button>
@@ -621,19 +615,19 @@ export default function ProjectDetailPage() {
                   </p>
 
                   {uploadError && (
-                    <div className="rounded-xl border border-[#EED5D5] bg-[#FDF2F2] p-3 text-xs text-[#8B3A3A]">
+                    <div className="rounded-xl border border-[var(--pm-danger-border)] bg-[var(--pm-danger-bg)] p-3 text-xs text-[var(--pm-danger-text)]">
                       {uploadError}
                     </div>
                   )}
 
                   {uploadSuccess && (
-                    <div className="rounded-xl border border-[var(--pm-sage-border)] bg-[var(--pm-sage)] p-3 text-xs text-[var(--pm-text)]">
+                    <div className="rounded-xl border border-[var(--pm-rose-border)] bg-[var(--pm-rose)] p-3 text-xs text-[var(--pm-text)]">
                       {uploadSuccess}
                     </div>
                   )}
 
                   <form onSubmit={handleUpload} className="space-y-4">
-                    <div className="border-2 border-dashed border-[var(--pm-sage-border)] bg-[var(--pm-bg)] rounded-xl p-5 text-center hover:border-[var(--pm-primary)] transition-colors cursor-pointer">
+                    <div className="border-2 border-dashed border-[var(--pm-rose-border)] bg-[var(--pm-bg)] rounded-xl p-5 text-center hover:border-[var(--pm-accent)] hover:bg-[var(--pm-hover)]/45 transition-colors cursor-pointer">
                       <input
                         id="doc-file-input"
                         type="file"
@@ -646,7 +640,7 @@ export default function ProjectDetailPage() {
                         htmlFor="doc-file-input"
                         className="cursor-pointer block space-y-2"
                       >
-                        <div className="w-10 h-10 mx-auto rounded-xl bg-[var(--pm-sage)] border border-[var(--pm-sage-border)] text-[var(--pm-primary)] flex items-center justify-center">
+                        <div className="w-10 h-10 mx-auto rounded-xl bg-[var(--pm-rose)] border border-[var(--pm-rose-border)] text-[var(--pm-accent-ink)] flex items-center justify-center">
                           <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                             <polyline points="17 8 12 3 7 8" />
@@ -663,7 +657,7 @@ export default function ProjectDetailPage() {
                     </div>
 
                     {selectedFile && (
-                      <div className="rounded-xl bg-[var(--pm-sage)]/55 border border-[var(--pm-sage-border)] p-3 flex items-center justify-between text-xs">
+                      <div className="rounded-xl bg-[var(--pm-rose)]/65 border border-[var(--pm-rose-border)] p-3 flex items-center justify-between text-xs">
                         <div className="truncate mr-2">
                           <p className="font-medium text-[var(--pm-text)] truncate">{selectedFile.name}</p>
                           <p className="text-[var(--pm-text-muted)]">{(selectedFile.size / 1024).toFixed(1)} KB</p>
@@ -684,7 +678,7 @@ export default function ProjectDetailPage() {
                       className="pm-btn-primary w-full px-4 py-2.5 text-xs font-semibold disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
                     >
                       {uploading && (
-                        <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#FAF9F6] border-t-transparent" />
+                        <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#FAF7F6] border-t-transparent" />
                       )}
                       {uploading ? 'Extracting text & uploading...' : 'Upload & Process Document'}
                     </button>
@@ -719,16 +713,16 @@ export default function ProjectDetailPage() {
                       {project.documents.map((doc) => (
                         <div
                           key={doc.id}
-                          className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[var(--pm-bg)] px-2.5 rounded-xl transition-colors"
+                          className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[var(--pm-hover)]/45 px-2.5 rounded-xl transition-colors"
                         >
                           <div className="flex items-start gap-3 min-w-0">
                             <span
                               className={`px-2 py-1 text-[11px] font-bold rounded-lg border ${
                                 doc.file_type === 'PDF'
-                                  ? 'bg-[#FDF2F2] text-[#8B3A3A] border-[#EED5D5]'
+                                  ? 'pm-burgundy-pill'
                                   : doc.file_type === 'DOCX'
-                                    ? 'pm-lavender-pill'
-                                    : 'bg-[var(--pm-sage)] text-[var(--pm-primary)] border-[var(--pm-sage-border)]'
+                                    ? 'bg-[var(--pm-rose)] text-[var(--pm-text)] border-[var(--pm-rose-border)]'
+                                    : 'bg-[var(--pm-bg)] text-[var(--pm-text-muted)] border-[var(--pm-border)]'
                               }`}
                             >
                               {doc.file_type}
@@ -739,7 +733,7 @@ export default function ProjectDetailPage() {
                               </p>
                               <p className="text-xs text-[var(--pm-text-muted)]">
                                 Uploaded {new Date(doc.created_at).toLocaleDateString()} &bull;{' '}
-                                <span className="text-[var(--pm-primary)] font-medium">Text Extracted</span>
+                                <span className="text-[var(--pm-accent)] font-medium">Text Extracted</span>
                               </p>
                             </div>
                           </div>
@@ -763,7 +757,7 @@ export default function ProjectDetailPage() {
                               type="button"
                               onClick={() => handleDeleteDocument(doc.id)}
                               disabled={deletingDocId === doc.id}
-                              className="inline-flex items-center gap-1 rounded-xl border border-[#EED5D5] bg-[var(--pm-card)] px-2.5 py-1.5 text-xs font-semibold text-[#8B3A3A] hover:bg-[#FDF2F2] disabled:opacity-50 cursor-pointer transition-colors"
+                              className="inline-flex items-center gap-1 rounded-xl border border-[var(--pm-danger-border)] bg-[var(--pm-card)] px-2.5 py-1.5 text-xs font-semibold text-[var(--pm-danger-text)] hover:bg-[var(--pm-danger-bg)] disabled:opacity-50 cursor-pointer transition-colors"
                             >
                               <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                 <polyline points="3 6 5 6 21 6" />
@@ -785,11 +779,11 @@ export default function ProjectDetailPage() {
 
       {/* Edit Project Modal */}
       {isEditing && (
-        <div className="fixed inset-0 z-50 bg-[#303B35]/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-[var(--pm-scrim)] flex items-center justify-center p-4">
           <div className="pm-card max-w-md w-full p-6 shadow-xl space-y-4">
             <h3 className="font-heading text-lg font-bold text-[var(--pm-text)]">Edit Project</h3>
             {editError && (
-              <div className="rounded-xl border border-[#EED5D5] bg-[#FDF2F2] p-3 text-xs text-[#8B3A3A]">
+              <div className="rounded-xl border border-[var(--pm-danger-border)] bg-[var(--pm-danger-bg)] p-3 text-xs text-[var(--pm-danger-text)]">
                 {editError}
               </div>
             )}
@@ -856,7 +850,7 @@ export default function ProjectDetailPage() {
 
       {/* Delete Project Confirmation Modal */}
       {showDeleteConfirm && (
-        <div className="fixed inset-0 z-50 bg-[#303B35]/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-[var(--pm-scrim)] flex items-center justify-center p-4">
           <div className="pm-card max-w-sm w-full p-6 shadow-xl space-y-4">
             <h3 className="font-heading text-lg font-bold text-[var(--pm-text)]">Delete Project?</h3>
             <p className="text-sm text-[var(--pm-text-muted)] leading-relaxed">
@@ -875,7 +869,7 @@ export default function ProjectDetailPage() {
                 type="button"
                 onClick={handleDeleteProject}
                 disabled={deletingProject}
-                className="rounded-xl bg-[#8B3A3A] px-4 py-2 text-xs font-semibold text-[#FAF9F6] hover:bg-[#752E2E] cursor-pointer transition-colors"
+                className="rounded-xl bg-[var(--pm-danger-btn)] px-4 py-2 text-xs font-semibold text-[#FAF7F6] hover:bg-[var(--pm-danger-btn-hover)] cursor-pointer transition-colors"
               >
                 {deletingProject ? 'Deleting...' : 'Yes, Delete Project'}
               </button>

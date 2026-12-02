@@ -14,7 +14,7 @@ export function AuthLayout({ title, subtitle, children, footer }) {
           </svg>
           Back to home
         </Link>
-        <span className="pm-lavender-pill text-[11px] font-medium px-2.5 py-0.5 rounded-full">
+        <span className="pm-burgundy-pill text-[11px] font-medium px-2.5 py-0.5 rounded-full">
           Academic Workspace
         </span>
       </div>
@@ -24,7 +24,7 @@ export function AuthLayout({ title, subtitle, children, footer }) {
         <div className="text-center mb-7">
           <Link
             to="/"
-            className="inline-flex items-center gap-2.5 rounded-xl bg-[var(--pm-primary)] px-4 py-2.5 text-[#FAF9F6] shadow-xs"
+            className="inline-flex items-center gap-2.5 rounded-xl bg-[var(--pm-primary)] px-4 py-2.5 text-[#FAF7F6] shadow-xs"
           >
             <svg
               className="h-4 w-4"

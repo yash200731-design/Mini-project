@@ -81,14 +81,14 @@ export default function LandingPage() {
       <header className="border-b border-[var(--pm-border)] bg-[var(--pm-bg)]/95 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-2">
           <Link to="/" className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[var(--pm-primary)] flex items-center justify-center text-[#FAF9F6] font-heading font-bold text-xs sm:text-sm shrink-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[var(--pm-primary)] flex items-center justify-center text-[#FAF7F6] font-heading font-bold text-xs sm:text-sm shrink-0">
               PM
             </div>
             <div className="flex items-center gap-2.5 min-w-0">
               <span className="font-heading text-base sm:text-lg font-bold tracking-tight text-[var(--pm-text)] whitespace-nowrap">
                 ProjectMentor AI
               </span>
-              <span className="hidden md:inline-flex items-center pm-lavender-pill text-[11px] font-semibold px-2.5 py-0.5 rounded-full whitespace-nowrap">
+              <span className="hidden md:inline-flex items-center pm-burgundy-pill text-[11px] font-semibold px-2.5 py-0.5 rounded-full whitespace-nowrap">
                 Academic Suite
               </span>
             </div>
@@ -127,17 +127,17 @@ export default function LandingPage() {
 
       {/* Hero Section */}
       <main className="flex-1">
-        <section className="py-16 sm:py-24 lg:py-28">
+        <section className="py-16 sm:py-22 lg:py-26">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10">
             <div className="max-w-3xl mx-auto text-center space-y-6">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full pm-lavender-pill text-xs font-semibold">
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--pm-lavender-ink)]" />
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full pm-burgundy-pill text-xs font-semibold">
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--pm-accent)]" />
                 Context-Aware Academic Guidance
               </div>
 
-              <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[var(--pm-text)] leading-[1.1]">
-                Calm, Grounded AI Mentoring for{' '}
-                <span className="underline decoration-[var(--pm-lavender)] decoration-4 underline-offset-8">
+              <h1 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[var(--pm-text)] leading-[1.15]">
+                Thoughtful, Grounded AI Mentoring for{' '}
+                <span className="underline decoration-[var(--pm-accent)] decoration-3 underline-offset-8">
                   Academic Projects
                 </span>
               </h1>
@@ -151,7 +151,7 @@ export default function LandingPage() {
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
                 <Link
                   to={isAuthenticated ? '/dashboard' : '/register'}
-                  className="w-full sm:w-auto pm-btn-primary inline-flex items-center justify-center gap-2 px-7 py-3.5 text-sm font-semibold"
+                  className="w-full sm:w-auto pm-btn-primary inline-flex items-center justify-center gap-2 px-7 py-3 text-sm font-semibold"
                 >
                   {isAuthenticated ? 'Launch Dashboard' : 'Start Your Project'}
                   <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -160,14 +160,14 @@ export default function LandingPage() {
                 </Link>
                 <Link
                   to={isAuthenticated ? '/projects' : '/login'}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--pm-sage)] border border-[var(--pm-sage-border)] px-7 py-3.5 text-sm font-semibold text-[var(--pm-text)] hover:bg-[var(--pm-sage-hover)] transition-colors"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--pm-rose)] border border-[var(--pm-rose-border)] px-7 py-3 text-sm font-semibold text-[var(--pm-text)] hover:bg-[var(--pm-rose-hover)] transition-colors"
                 >
                   {isAuthenticated ? 'Browse Projects' : 'Sign In to Workspace'}
                 </Link>
               </div>
             </div>
 
-            {/* Editorial Workspace Strip */}
+            {/* Editorial Workflow Card */}
             <div className="mt-14 sm:mt-16 pm-card p-6 sm:p-8">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-[var(--pm-border)]">
                 <div>
@@ -178,7 +178,7 @@ export default function LandingPage() {
                     From Synopsis Upload to Viva Defense
                   </h2>
                 </div>
-                <span className="pm-lavender-pill self-start sm:self-center text-[11px] font-semibold px-3 py-1 rounded-full">
+                <span className="pm-burgundy-pill self-start sm:self-center text-[11px] font-semibold px-3 py-1 rounded-full">
                   Zero-Hallucination Grounding
                 </span>
               </div>
@@ -192,9 +192,9 @@ export default function LandingPage() {
                 ].map((item) => (
                   <div
                     key={item.step}
-                    className="rounded-xl bg-[var(--pm-sage)]/55 border border-[var(--pm-sage-border)] p-4 space-y-1.5"
+                    className="rounded-xl bg-[var(--pm-rose)]/65 border border-[var(--pm-rose-border)] p-4 space-y-1.5"
                   >
-                    <span className="text-[11px] font-bold text-[var(--pm-primary)]">{item.step}</span>
+                    <span className="text-[11px] font-bold text-[var(--pm-accent)]">{item.step}</span>
                     <div className="font-heading text-sm font-bold text-[var(--pm-text)]">{item.title}</div>
                     <p className="text-xs text-[var(--pm-text-muted)] leading-relaxed">{item.desc}</p>
                   </div>
@@ -204,18 +204,18 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Soft Sage Feature Showcase (20% Surface) */}
-        <section className="py-20 bg-[var(--pm-sage)]/70 border-y border-[var(--pm-sage-border)]">
+        {/* Dusty Rose Feature Showcase (20% Surface) */}
+        <section className="py-18 sm:py-20 bg-[var(--pm-rose)]/75 border-y border-[var(--pm-rose-border)]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-10">
             <div className="max-w-2xl space-y-2">
-              <span className="text-xs uppercase font-semibold tracking-widest text-[var(--pm-primary)]">
+              <span className="text-xs uppercase font-semibold tracking-widest text-[var(--pm-accent)]">
                 Academic AI Modules
               </span>
               <h2 className="font-heading text-2xl sm:text-3xl font-bold text-[var(--pm-text)] tracking-tight">
                 Engineered for Student Project Success
               </h2>
               <p className="text-sm text-[var(--pm-text-muted)] leading-relaxed">
-                Every module works directly against your uploaded documents and repositories so feedback stays specific to your build.
+                Every module works directly against your uploaded documents and repositories so feedback stays grounded in your work.
               </p>
             </div>
 
@@ -223,14 +223,14 @@ export default function LandingPage() {
               {features.map((feat) => (
                 <div
                   key={feat.title}
-                  className="pm-card p-6 hover:border-[var(--pm-sage-border)] transition-all duration-200 flex flex-col justify-between space-y-5"
+                  className="pm-card p-6 hover:border-[var(--pm-accent-border)] transition-all duration-200 flex flex-col justify-between space-y-5"
                 >
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <div className="w-10 h-10 rounded-xl bg-[var(--pm-sage)] border border-[var(--pm-sage-border)] text-[var(--pm-primary)] flex items-center justify-center">
+                      <div className="w-10 h-10 rounded-xl bg-[var(--pm-rose)] border border-[var(--pm-rose-border)] text-[var(--pm-accent-ink)] flex items-center justify-center">
                         {feat.icon}
                       </div>
-                      <span className="pm-lavender-pill text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
+                      <span className="pm-burgundy-pill text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
                         {feat.badge}
                       </span>
                     </div>
@@ -248,17 +248,15 @@ export default function LandingPage() {
         </section>
 
         {/* Tech Stack Section */}
-        <section className="py-20">
+        <section className="py-18 sm:py-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-10">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <div className="space-y-2">
-                <span className="text-xs uppercase font-semibold tracking-widest text-[var(--pm-text-muted)]">
-                  System Architecture
-                </span>
-                <h2 className="font-heading text-2xl sm:text-3xl font-bold text-[var(--pm-text)] tracking-tight">
-                  Built on Reliable Academic Infrastructure
-                </h2>
-              </div>
+            <div className="space-y-2">
+              <span className="text-xs uppercase font-semibold tracking-widest text-[var(--pm-text-muted)]">
+                System Architecture
+              </span>
+              <h2 className="font-heading text-2xl sm:text-3xl font-bold text-[var(--pm-text)] tracking-tight">
+                Built on Reliable Academic Infrastructure
+              </h2>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -277,7 +275,7 @@ export default function LandingPage() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-[var(--pm-border)] bg-[var(--pm-sage)]/45 py-8">
+      <footer className="border-t border-[var(--pm-border)] bg-[var(--pm-rose)]/55 py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--pm-text-muted)]">
           <p>ProjectMentor AI — Academic Productivity &amp; Mentoring Workspace.</p>
           <div className="flex items-center gap-6 font-medium">

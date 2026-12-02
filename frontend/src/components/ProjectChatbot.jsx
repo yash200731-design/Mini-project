@@ -22,7 +22,6 @@ export default function ProjectChatbot({ projectId, projectTitle, token, user, d
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }
 
-  // 1. Fetch RAG pipeline status (documents count, indexed chunks, Gemini key status)
   const fetchRagStatus = useCallback(async () => {
     if (!token && !user) return
     try {
@@ -40,7 +39,6 @@ export default function ProjectChatbot({ projectId, projectTitle, token, user, d
     }
   }, [projectId, token, user, documents.length])
 
-  // 2. Fetch list of chat sessions for this project
   const fetchChats = useCallback(async () => {
     if (!token && !user) return
     try {
@@ -72,7 +70,6 @@ export default function ProjectChatbot({ projectId, projectTitle, token, user, d
     }
   }, [projectId, token, user, activeChatId])
 
-  // 3. Fetch messages for active chat session
   const fetchMessages = useCallback(async (chatId) => {
     if (!chatId || (!token && !user)) return
     setLoadingHistory(true)
@@ -122,7 +119,6 @@ export default function ProjectChatbot({ projectId, projectTitle, token, user, d
     scrollToBottom()
   }, [messages, sending])
 
-  // 4. Send message to AI Project Mentor
   async function handleSendMessage(e) {
     e?.preventDefault()
     const query = inputMessage.trim()
@@ -173,7 +169,6 @@ export default function ProjectChatbot({ projectId, projectTitle, token, user, d
     }
   }
 
-  // 5. Create new chat conversation
   async function handleCreateNewChat() {
     try {
       const res = await apiClient.post(
@@ -191,7 +186,6 @@ export default function ProjectChatbot({ projectId, projectTitle, token, user, d
     }
   }
 
-  // 6. Delete active chat
   async function handleDeleteChat(chatId) {
     if (!window.confirm('Are you sure you want to delete this chat conversation?')) return
     try {
@@ -208,7 +202,6 @@ export default function ProjectChatbot({ projectId, projectTitle, token, user, d
     }
   }
 
-  // 7. Re-index all uploaded project documents
   async function handleReindexAll() {
     if (!documents || documents.length === 0) return
     setReindexing(true)
@@ -256,10 +249,10 @@ export default function ProjectChatbot({ projectId, projectTitle, token, user, d
 
   return (
     <div className="pm-card overflow-hidden flex flex-col h-[700px] sm:h-[740px]">
-      {/* Top Bar / Status */}
+      {/* Top Bar / Research Header */}
       <div className="border-b border-[var(--pm-border)] p-4 sm:px-5 bg-[var(--pm-card)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="h-9 w-9 rounded-xl bg-[var(--pm-lavender-soft)] border border-[var(--pm-lavender-border)] text-[var(--pm-lavender-ink)] flex items-center justify-center shrink-0">
+          <div className="h-9 w-9 rounded-xl bg-[var(--pm-accent-soft)] border border-[var(--pm-accent-border)] text-[var(--pm-accent-ink)] flex items-center justify-center shrink-0">
             <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
               <path d="M12 2a4 4 0 0 1 4 4v2a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4z" />
               <path d="M18 10v2a6 6 0 0 1-12 0v-2" />
@@ -270,13 +263,13 @@ export default function ProjectChatbot({ projectId, projectTitle, token, user, d
           <div>
             <div className="flex items-center gap-2">
               <h2 className="font-heading text-base font-bold text-[var(--pm-text)]">AI Project Mentor</h2>
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--pm-sage)] text-[var(--pm-primary)] border border-[var(--pm-sage-border)]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[var(--pm-primary)]" />
+              <span className="pm-burgundy-pill inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--pm-accent)]" />
                 RAG Active
               </span>
             </div>
             <p className="text-xs text-[var(--pm-text-muted)] truncate max-w-sm sm:max-w-md">
-              Context-aware answers grounded in {documents.length} uploaded document{documents.length === 1 ? '' : 's'}.
+              Research workspace grounded in {documents.length} uploaded document{documents.length === 1 ? '' : 's'}.
             </p>
           </div>
         </div>
@@ -313,7 +306,7 @@ export default function ProjectChatbot({ projectId, projectTitle, token, user, d
             <button
               type="button"
               onClick={() => handleDeleteChat(activeChatId)}
-              className="p-1.5 rounded-xl border border-[var(--pm-border)] bg-[var(--pm-card)] text-[var(--pm-text-muted)] hover:text-[#8B3A3A] hover:bg-[#FDF2F2] transition-colors cursor-pointer"
+              className="p-1.5 rounded-xl border border-[var(--pm-border)] bg-[var(--pm-card)] text-[var(--pm-text-muted)] hover:text-[var(--pm-danger-text)] hover:bg-[var(--pm-danger-bg)] transition-colors cursor-pointer"
               title="Delete this chat"
             >
               <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -325,10 +318,10 @@ export default function ProjectChatbot({ projectId, projectTitle, token, user, d
         </div>
       </div>
 
-      {/* Soft Sage RAG Context Banner */}
-      <div className="bg-[var(--pm-sage)]/55 border-b border-[var(--pm-sage-border)] px-4 sm:px-5 py-2 flex flex-wrap items-center justify-between text-xs text-[var(--pm-text)] gap-2">
+      {/* Dusty Rose RAG Context Strip */}
+      <div className="bg-[var(--pm-rose)]/70 border-b border-[var(--pm-rose-border)] px-4 sm:px-5 py-2 flex flex-wrap items-center justify-between text-xs text-[var(--pm-text)] gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <svg className="w-4 h-4 text-[var(--pm-primary)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <svg className="w-4 h-4 text-[var(--pm-accent)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <circle cx="12" cy="12" r="10" />
             <line x1="12" y1="16" x2="12" y2="12" />
             <line x1="12" y1="8" x2="12.01" y2="8" />
@@ -351,7 +344,7 @@ export default function ProjectChatbot({ projectId, projectTitle, token, user, d
       </div>
 
       {reindexMessage && (
-        <div className="bg-[var(--pm-sage)] border-b border-[var(--pm-sage-border)] px-4 sm:px-5 py-1.5 text-xs text-[var(--pm-text)] flex justify-between items-center">
+        <div className="bg-[var(--pm-rose)] border-b border-[var(--pm-rose-border)] px-4 sm:px-5 py-1.5 text-xs text-[var(--pm-text)] flex justify-between items-center">
           <span>{reindexMessage}</span>
           <button type="button" onClick={() => setReindexMessage('')} className="text-[var(--pm-primary)] font-bold ml-2 cursor-pointer">✕</button>
         </div>
@@ -362,21 +355,21 @@ export default function ProjectChatbot({ projectId, projectTitle, token, user, d
         {loadingHistory ? (
           <div className="flex items-center justify-center h-full">
             <div className="text-center space-y-2.5">
-              <div className="h-6 w-6 mx-auto animate-spin rounded-full border-2 border-[var(--pm-primary)] border-t-transparent" />
+              <div className="h-6 w-6 mx-auto animate-spin rounded-full border-2 border-[var(--pm-accent)] border-t-transparent" />
               <p className="text-xs text-[var(--pm-text-muted)]">Loading conversation history...</p>
             </div>
           </div>
         ) : messages.length === 0 ? (
           /* Empty Chat State with Suggestions */
           <div className="h-full flex flex-col items-center justify-center text-center max-w-lg mx-auto py-8 space-y-5">
-            <div className="h-12 w-12 rounded-2xl bg-[var(--pm-lavender-soft)] border border-[var(--pm-lavender-border)] text-[var(--pm-lavender-ink)] flex items-center justify-center">
+            <div className="h-12 w-12 rounded-2xl bg-[var(--pm-accent-soft)] border border-[var(--pm-accent-border)] text-[var(--pm-accent-ink)] flex items-center justify-center">
               <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
               </svg>
             </div>
             <div>
               <h3 className="font-heading text-base font-bold text-[var(--pm-text)]">
-                Welcome to your AI Project Mentor
+                Welcome to your AI Research Workspace
               </h3>
               <p className="mt-1.5 text-xs text-[var(--pm-text-muted)] leading-relaxed">
                 Ask any question about <strong className="text-[var(--pm-text)]">{projectTitle}</strong>. Your AI mentor uses the uploaded synopsis, research papers, and reports to give grounded, citation-backed answers.
@@ -394,7 +387,7 @@ export default function ProjectChatbot({ projectId, projectTitle, token, user, d
                   onClick={() => {
                     setInputMessage(q)
                   }}
-                  className="w-full text-left text-xs bg-[var(--pm-card)] hover:bg-[var(--pm-sage)]/45 border border-[var(--pm-border)] hover:border-[var(--pm-sage-border)] rounded-xl p-3 transition-colors text-[var(--pm-text)] font-medium cursor-pointer"
+                  className="w-full text-left text-xs bg-[var(--pm-card)] hover:bg-[var(--pm-hover)] border border-[var(--pm-border)] hover:border-[var(--pm-accent-border)] rounded-xl p-3 transition-colors text-[var(--pm-text)] font-medium cursor-pointer"
                 >
                   &rarr; {q}
                 </button>
@@ -413,8 +406,8 @@ export default function ProjectChatbot({ projectId, projectTitle, token, user, d
                 {msg.role === 'user' ? (
                   <span>You</span>
                 ) : (
-                  <span className="flex items-center gap-1.5 text-[var(--pm-lavender-ink)] font-semibold">
-                    <span className="w-2 h-2 rounded-full bg-[var(--pm-lavender)]" />
+                  <span className="flex items-center gap-1.5 text-[var(--pm-accent-ink)] font-semibold">
+                    <span className="w-2 h-2 rounded-full bg-[var(--pm-accent)]" />
                     ProjectMentor AI
                   </span>
                 )}
@@ -427,17 +420,17 @@ export default function ProjectChatbot({ projectId, projectTitle, token, user, d
               <div
                 className={`max-w-[88%] sm:max-w-[78%] rounded-2xl p-4 text-sm leading-relaxed ${
                   msg.role === 'user'
-                    ? 'bg-[var(--pm-primary)] text-[#FAF9F6]'
-                    : 'bg-[var(--pm-card)] border border-[var(--pm-border)] text-[var(--pm-text)] shadow-2xs'
+                    ? 'bg-[var(--pm-primary)] text-[#FAF7F6]'
+                    : 'bg-[var(--pm-card)] border border-[var(--pm-border)] border-l-2 border-l-[var(--pm-accent)] text-[var(--pm-text)] shadow-2xs'
                 }`}
               >
                 <div className="whitespace-pre-line break-words">{msg.content}</div>
 
-                {/* Sources & Citations (AI messages only) */}
+                {/* Sources & Citations */}
                 {msg.sources && msg.sources.length > 0 && (
                   <div className="mt-3.5 pt-3 border-t border-[var(--pm-border)] space-y-2">
                     <div className="flex items-center justify-between text-xs font-semibold text-[var(--pm-text-muted)]">
-                      <span className="flex items-center gap-1.5 text-[var(--pm-lavender-ink)]">
+                      <span className="flex items-center gap-1.5 text-[var(--pm-accent-ink)]">
                         <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                           <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
                           <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
@@ -454,7 +447,7 @@ export default function ProjectChatbot({ projectId, projectTitle, token, user, d
                             <button
                               type="button"
                               onClick={() => setExpandedSourceIndex(isExpanded ? null : `${idx}-${sIdx}`)}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[var(--pm-sage)]/55 hover:bg-[var(--pm-sage)] border border-[var(--pm-sage-border)] text-[var(--pm-text)] cursor-pointer transition-colors"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[var(--pm-hover)] hover:bg-[var(--pm-rose)] border border-[var(--pm-rose-border)] text-[var(--pm-text)] cursor-pointer transition-colors"
                             >
                               <span className="font-semibold text-[var(--pm-primary)] truncate max-w-[140px]">
                                 {src.filename}
@@ -462,7 +455,7 @@ export default function ProjectChatbot({ projectId, projectTitle, token, user, d
                               {src.page_number && (
                                 <span className="text-[var(--pm-text-muted)]">p.{src.page_number}</span>
                               )}
-                              <span className="pm-lavender-pill text-[10px] px-1.5 py-0.2 rounded-full">
+                              <span className="pm-burgundy-pill text-[10px] px-1.5 py-0.2 rounded-full">
                                 {(src.similarity * 100).toFixed(0)}%
                               </span>
                             </button>
@@ -482,7 +475,6 @@ export default function ProjectChatbot({ projectId, projectTitle, token, user, d
                   </div>
                 )}
 
-                {/* Copy button on AI responses */}
                 {msg.role === 'assistant' && (
                   <div className="mt-2.5 flex justify-end">
                     <button
@@ -499,15 +491,15 @@ export default function ProjectChatbot({ projectId, projectTitle, token, user, d
           ))
         )}
 
-        {/* Loading / Generating State */}
+        {/* Loading State */}
         {sending && (
           <div className="flex flex-col items-start space-y-1.5">
-            <span className="text-[11px] font-semibold text-[var(--pm-lavender-ink)] px-1 flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[var(--pm-lavender)]" />
+            <span className="text-[11px] font-semibold text-[var(--pm-accent-ink)] px-1 flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-[var(--pm-accent)]" />
               ProjectMentor AI
             </span>
             <div className="rounded-2xl bg-[var(--pm-card)] border border-[var(--pm-border)] p-4 flex items-center gap-3">
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--pm-lavender-ink)] border-t-transparent" />
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--pm-accent)] border-t-transparent" />
               <p className="text-xs text-[var(--pm-text-muted)]">
                 Searching project vectors &amp; formulating mentor advice...
               </p>
@@ -517,7 +509,7 @@ export default function ProjectChatbot({ projectId, projectTitle, token, user, d
 
         {/* Chat Error Alert */}
         {chatError && (
-          <div className="rounded-xl bg-[#FDF2F2] border border-[#EED5D5] p-3.5 text-xs text-[#8B3A3A] flex items-start gap-2">
+          <div className="rounded-xl bg-[var(--pm-danger-bg)] border border-[var(--pm-danger-border)] p-3.5 text-xs text-[var(--pm-danger-text)] flex items-start gap-2">
             <svg className="w-4 h-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="12" cy="12" r="10" />
               <line x1="12" y1="8" x2="12" y2="12" />
@@ -550,7 +542,7 @@ export default function ProjectChatbot({ projectId, projectTitle, token, user, d
             className="pm-btn-primary px-4 py-2.5 text-sm font-semibold disabled:opacity-40 cursor-pointer flex items-center gap-1.5 shrink-0"
           >
             {sending ? (
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#FAF9F6] border-t-transparent" />
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#FAF7F6] border-t-transparent" />
             ) : (
               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                 <line x1="22" y1="2" x2="11" y2="13" />

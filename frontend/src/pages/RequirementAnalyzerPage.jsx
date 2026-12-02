@@ -133,7 +133,7 @@ ${(analysis.recommendations || []).map((r, i) => `${i + 1}. ${r}`).join('\n')}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[var(--pm-border)] pb-5">
           <div>
             <div className="flex items-center gap-2">
-              <span className="pm-lavender-pill text-[10px] uppercase font-semibold tracking-wider px-2.5 py-0.5 rounded-full">
+              <span className="pm-burgundy-pill text-[10px] uppercase font-semibold tracking-wider px-2.5 py-0.5 rounded-full">
                 Step 9A &bull; AI Module
               </span>
               <span className="text-xs text-[var(--pm-text-muted)]">Software Requirements Specification Audit</span>
@@ -173,14 +173,14 @@ ${(analysis.recommendations || []).map((r, i) => `${i + 1}. ${r}`).join('\n')}
               disabled={!selectedProjectId || loading}
               className="pm-btn-primary px-4 py-2 text-xs font-semibold disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
             >
-              {loading && <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#FAF9F6] border-t-transparent" />}
+              {loading && <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#FAF7F6] border-t-transparent" />}
               {loading ? 'Auditing Requirements...' : 'Analyze Requirements'}
             </button>
           </div>
         </div>
 
         {error && (
-          <div className="rounded-xl border border-[#EED5D5] bg-[#FDF2F2] p-4 text-xs text-[#8B3A3A]">
+          <div className="rounded-xl border border-[var(--pm-danger-border)] bg-[var(--pm-danger-bg)] p-4 text-xs text-[var(--pm-danger-text)]">
             {error}
           </div>
         )}
@@ -188,7 +188,7 @@ ${(analysis.recommendations || []).map((r, i) => `${i + 1}. ${r}`).join('\n')}
         {/* Empty State */}
         {!analysis && !loading && (
           <div className="pm-card border-dashed p-12 text-center space-y-3">
-            <div className="w-12 h-12 mx-auto rounded-2xl bg-[var(--pm-sage)] border border-[var(--pm-sage-border)] flex items-center justify-center text-[var(--pm-primary)]">
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-[var(--pm-rose)] border border-[var(--pm-rose-border)] flex items-center justify-center text-[var(--pm-accent-ink)]">
               <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
                 <path d="M9 11l3 3L22 4" />
                 <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
@@ -215,10 +215,9 @@ ${(analysis.recommendations || []).map((r, i) => `${i + 1}. ${r}`).join('\n')}
         {/* Analysis Results View */}
         {analysis && (
           <div className="space-y-6">
-            {/* Top Score & Summary Banner */}
             <div className="pm-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="space-y-2 max-w-2xl">
-                <span className="inline-block text-[10px] font-semibold uppercase tracking-wider text-[var(--pm-primary)] bg-[var(--pm-sage)] border border-[var(--pm-sage-border)] px-2.5 py-0.5 rounded-full">
+                <span className="pm-burgundy-pill inline-block text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
                   Audit Completed
                 </span>
                 <h2 className="font-heading text-xl font-bold text-[var(--pm-text)]">
@@ -229,8 +228,7 @@ ${(analysis.recommendations || []).map((r, i) => `${i + 1}. ${r}`).join('\n')}
                 </p>
               </div>
 
-              {/* Completeness Gauge */}
-              <div className="flex items-center gap-4 shrink-0 bg-[var(--pm-sage)]/60 p-4 rounded-xl border border-[var(--pm-sage-border)]">
+              <div className="flex items-center gap-4 shrink-0 bg-[var(--pm-rose)]/70 p-4 rounded-xl border border-[var(--pm-rose-border)]">
                 <div className="text-center">
                   <div className="font-heading text-3xl font-bold text-[var(--pm-primary)]">
                     {analysis.completeness_score}%
@@ -263,7 +261,7 @@ ${(analysis.recommendations || []).map((r, i) => `${i + 1}. ${r}`).join('\n')}
                   onClick={() => setActiveTab(tab.id)}
                   className={`pb-3 px-3.5 text-xs font-semibold transition-colors border-b-2 whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
                     activeTab === tab.id
-                      ? 'border-[var(--pm-primary)] text-[var(--pm-text)]'
+                      ? 'border-[var(--pm-accent)] text-[var(--pm-text)]'
                       : 'border-transparent text-[var(--pm-text-muted)] hover:text-[var(--pm-text)]'
                   }`}
                 >
@@ -272,8 +270,8 @@ ${(analysis.recommendations || []).map((r, i) => `${i + 1}. ${r}`).join('\n')}
                     <span
                       className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
                         tab.alert && tab.count > 0
-                          ? 'bg-[#FDF6E9] text-[#7A541C] border border-[#EFE0BF]'
-                          : 'bg-[var(--pm-sage)] text-[var(--pm-text)]'
+                          ? 'bg-[var(--pm-warn-bg)] text-[var(--pm-warn-text)] border border-[var(--pm-warn-border)]'
+                          : 'bg-[var(--pm-rose)] text-[var(--pm-text)]'
                       }`}
                     >
                       {tab.count}
@@ -283,18 +281,17 @@ ${(analysis.recommendations || []).map((r, i) => `${i + 1}. ${r}`).join('\n')}
               ))}
             </div>
 
-            {/* Tab 1: Objectives & Functional */}
             {activeTab === 'overview' && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="pm-card p-5 space-y-3">
                   <h3 className="font-heading text-sm font-bold text-[var(--pm-text)] flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-[var(--pm-lavender)]" />
+                    <span className="w-2 h-2 rounded-full bg-[var(--pm-accent)]" />
                     Project Objectives
                   </h3>
                   <ul className="space-y-2">
                     {(analysis.objectives || []).map((obj, i) => (
                       <li key={i} className="text-xs text-[var(--pm-text-muted)] flex items-start gap-2 leading-relaxed">
-                        <span className="font-bold text-[var(--pm-primary)] text-[11px] mt-0.5">{i + 1}.</span>
+                        <span className="font-bold text-[var(--pm-accent)] text-[11px] mt-0.5">{i + 1}.</span>
                         <span>{obj}</span>
                       </li>
                     ))}
@@ -314,8 +311,8 @@ ${(analysis.recommendations || []).map((r, i) => `${i + 1}. ${r}`).join('\n')}
                           <span
                             className={`text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase ${
                               req.priority === 'High'
-                                ? 'bg-[#FDF2F2] text-[#8B3A3A] border border-[#EED5D5]'
-                                : 'bg-[var(--pm-sage)] text-[var(--pm-primary)] border border-[var(--pm-sage-border)]'
+                                ? 'pm-burgundy-pill'
+                                : 'bg-[var(--pm-rose)] text-[var(--pm-text)] border border-[var(--pm-rose-border)]'
                             }`}
                           >
                             {req.priority}
@@ -329,7 +326,6 @@ ${(analysis.recommendations || []).map((r, i) => `${i + 1}. ${r}`).join('\n')}
               </div>
             )}
 
-            {/* Tab 2: Technical & Non-Functional */}
             {activeTab === 'technical' && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="pm-card p-5 space-y-3">
@@ -349,13 +345,13 @@ ${(analysis.recommendations || []).map((r, i) => `${i + 1}. ${r}`).join('\n')}
 
                 <div className="pm-card p-5 space-y-3">
                   <h3 className="font-heading text-sm font-bold text-[var(--pm-text)] flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-[var(--pm-lavender)]" />
+                    <span className="w-2 h-2 rounded-full bg-[var(--pm-accent)]" />
                     Non-Functional &amp; Quality Attributes
                   </h3>
                   <div className="space-y-2">
                     {(analysis.non_functional_requirements || []).map((n, i) => (
                       <div key={i} className="p-3 rounded-xl bg-[var(--pm-bg)] border border-[var(--pm-border)] text-xs flex items-start gap-2.5">
-                        <span className="font-semibold text-[var(--pm-lavender-ink)] uppercase text-[10px] min-w-20 pt-0.5">{n.category}:</span>
+                        <span className="font-semibold text-[var(--pm-accent-ink)] uppercase text-[10px] min-w-20 pt-0.5">{n.category}:</span>
                         <span className="text-[var(--pm-text-muted)] leading-relaxed">{n.description}</span>
                       </div>
                     ))}
@@ -364,11 +360,10 @@ ${(analysis.recommendations || []).map((r, i) => `${i + 1}. ${r}`).join('\n')}
               </div>
             )}
 
-            {/* Tab 3: Missing Gaps & Unclear Statements */}
             {activeTab === 'gaps' && (
               <div className="space-y-6">
                 <div className="pm-card p-5 space-y-3">
-                  <div className="flex items-center gap-2 text-[#7A541C]">
+                  <div className="flex items-center gap-2 text-[var(--pm-warn-text)]">
                     <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                       <line x1="12" y1="9" x2="12" y2="13" />
@@ -381,14 +376,14 @@ ${(analysis.recommendations || []).map((r, i) => `${i + 1}. ${r}`).join('\n')}
                   </p>
                   <div className="space-y-2.5">
                     {(analysis.missing_requirements || []).map((m, i) => (
-                      <div key={i} className="p-3.5 rounded-xl bg-[#FDF6E9] border border-[#EFE0BF] text-xs space-y-1">
+                      <div key={i} className="p-3.5 rounded-xl bg-[var(--pm-warn-bg)] border border-[var(--pm-warn-border)] text-xs space-y-1">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-[#303B35]">{m.issue}</span>
-                          <span className="text-[10px] font-semibold uppercase text-[#7A541C] bg-[#F7E8C9] px-2 py-0.5 rounded-full">
+                          <span className="font-semibold text-[var(--pm-text)]">{m.issue}</span>
+                          <span className="text-[10px] font-semibold uppercase text-[var(--pm-warn-text)] bg-[var(--pm-warn-chip)] px-2 py-0.5 rounded-full">
                             {m.importance}
                           </span>
                         </div>
-                        <p className="text-[#5C492B]"><strong>Impact:</strong> {m.impact}</p>
+                        <p className="text-[var(--pm-warn-text)]"><strong>Impact:</strong> {m.impact}</p>
                       </div>
                     ))}
                   </div>
@@ -413,17 +408,16 @@ ${(analysis.recommendations || []).map((r, i) => `${i + 1}. ${r}`).join('\n')}
               </div>
             )}
 
-            {/* Tab 4: Recommendations */}
             {activeTab === 'recommendations' && (
               <div className="pm-card p-6 space-y-4">
                 <h3 className="font-heading text-sm font-bold text-[var(--pm-text)] flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[var(--pm-lavender)]" />
+                  <span className="w-2 h-2 rounded-full bg-[var(--pm-accent)]" />
                   Actionable Recommendations for Project Defense
                 </h3>
                 <div className="space-y-3">
                   {(analysis.recommendations || []).map((rec, i) => (
-                    <div key={i} className="flex items-start gap-3 p-3.5 rounded-xl bg-[var(--pm-sage)]/45 border border-[var(--pm-sage-border)] text-xs">
-                      <span className="w-5 h-5 rounded-full bg-[var(--pm-primary)] text-[#FAF9F6] font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
+                    <div key={i} className="flex items-start gap-3 p-3.5 rounded-xl bg-[var(--pm-rose)]/55 border border-[var(--pm-rose-border)] text-xs">
+                      <span className="w-5 h-5 rounded-full bg-[var(--pm-primary)] text-[#FAF7F6] font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
                         {i + 1}
                       </span>
                       <p className="text-[var(--pm-text)] leading-relaxed">{rec}</p>
@@ -433,9 +427,8 @@ ${(analysis.recommendations || []).map((r, i) => `${i + 1}. ${r}`).join('\n')}
               </div>
             )}
 
-            {/* Grounded Sources */}
             {analysis.sources && analysis.sources.length > 0 && (
-              <div className="rounded-xl bg-[var(--pm-sage)]/45 border border-[var(--pm-sage-border)] p-4 text-xs">
+              <div className="rounded-xl bg-[var(--pm-rose)]/55 border border-[var(--pm-rose-border)] p-4 text-xs">
                 <span className="font-semibold text-[var(--pm-text)] block mb-2">
                   Document Excerpts Used for Audit:
                 </span>

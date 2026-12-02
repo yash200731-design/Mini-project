@@ -15,7 +15,6 @@ export default function LoginPage() {
 
   const redirectTo = location.state?.from?.pathname || '/dashboard'
 
-  // Redirect already authenticated students directly to the dashboard
   if (session && user) {
     return <Navigate to={redirectTo} replace />
   }
@@ -70,7 +69,7 @@ export default function LoginPage() {
         {errorMessage && (
           <div
             role="alert"
-            className="rounded-xl border border-[#EED5D5] bg-[#FDF2F2] px-4 py-3 text-sm text-[#8B3A3A]"
+            className="rounded-xl border border-[var(--pm-danger-border)] bg-[var(--pm-danger-bg)] px-4 py-3 text-sm text-[var(--pm-danger-text)]"
           >
             {errorMessage}
           </div>
@@ -111,7 +110,7 @@ export default function LoginPage() {
           className="pm-btn-primary w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold disabled:opacity-60 cursor-pointer mt-2"
         >
           {submitting && (
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#FAF9F6] border-t-transparent" />
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#FAF7F6] border-t-transparent" />
           )}
           {submitting ? 'Signing in...' : 'Sign In'}
         </button>

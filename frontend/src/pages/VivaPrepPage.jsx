@@ -129,7 +129,7 @@ export default function VivaPrepPage() {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[var(--pm-border)] pb-5">
           <div>
             <div className="flex items-center gap-2">
-              <span className="pm-lavender-pill text-[10px] uppercase font-semibold tracking-wider px-2.5 py-0.5 rounded-full">
+              <span className="pm-burgundy-pill text-[10px] uppercase font-semibold tracking-wider px-2.5 py-0.5 rounded-full">
                 Step 9C &bull; AI Module
               </span>
               <span className="text-xs text-[var(--pm-text-muted)]">External Examiner Defense Simulator</span>
@@ -186,8 +186,8 @@ export default function VivaPrepPage() {
                     }}
                     className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                       difficulty === tier.id
-                        ? 'bg-[var(--pm-primary)] text-[#FAF9F6]'
-                        : 'border border-[var(--pm-border)] bg-[var(--pm-bg)] text-[var(--pm-text)] hover:bg-[var(--pm-sage)]/55'
+                        ? 'bg-[var(--pm-primary)] text-[#FAF7F6]'
+                        : 'border border-[var(--pm-border)] bg-[var(--pm-bg)] text-[var(--pm-text)] hover:bg-[var(--pm-hover)]'
                     }`}
                   >
                     {tier.label}
@@ -210,7 +210,7 @@ export default function VivaPrepPage() {
                 disabled={!selectedProjectId || loading}
                 className="pm-btn-primary px-4 py-2 text-xs font-semibold disabled:opacity-50 flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
               >
-                {loading && <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#FAF9F6] border-t-transparent" />}
+                {loading && <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#FAF7F6] border-t-transparent" />}
                 {questions.length > 0 ? 'Regenerate Questions' : 'Generate Viva Q&A'}
               </button>
             </div>
@@ -218,15 +218,14 @@ export default function VivaPrepPage() {
         </div>
 
         {error && (
-          <div className="rounded-xl border border-[#EED5D5] bg-[#FDF2F2] p-4 text-xs text-[#8B3A3A]">
+          <div className="rounded-xl border border-[var(--pm-danger-border)] bg-[var(--pm-danger-bg)] p-4 text-xs text-[var(--pm-danger-text)]">
             {error}
           </div>
         )}
 
-        {/* Empty State */}
         {questions.length === 0 && !loading && (
           <div className="pm-card border-dashed p-12 text-center space-y-3">
-            <div className="w-12 h-12 mx-auto rounded-2xl bg-[var(--pm-lavender-soft)] border border-[var(--pm-lavender-border)] flex items-center justify-center text-[var(--pm-lavender-ink)]">
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-[var(--pm-accent-soft)] border border-[var(--pm-accent-border)] flex items-center justify-center text-[var(--pm-accent-ink)]">
               <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
                 <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
                 <path d="M6 12v5c3 3 9 3 12 0v-5" />
@@ -250,7 +249,6 @@ export default function VivaPrepPage() {
           </div>
         )}
 
-        {/* Questions List */}
         {questions.length > 0 && (
           <div className="space-y-4">
             <div className="flex items-center justify-between px-1">
@@ -277,17 +275,17 @@ export default function VivaPrepPage() {
                     <button
                       type="button"
                       onClick={() => setExpandedId(isOpen ? null : q.id)}
-                      className="w-full text-left p-4 sm:p-5 flex items-start justify-between gap-4 cursor-pointer hover:bg-[var(--pm-bg)] transition-colors"
+                      className="w-full text-left p-4 sm:p-5 flex items-start justify-between gap-4 cursor-pointer hover:bg-[var(--pm-hover)]/45 transition-colors"
                     >
                       <div className="space-y-2 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span
                             className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full uppercase tracking-wider border ${
                               q.difficulty === 'Beginner'
-                                ? 'bg-[var(--pm-sage)] text-[var(--pm-primary)] border-[var(--pm-sage-border)]'
+                                ? 'bg-[var(--pm-rose)] text-[var(--pm-text)] border-[var(--pm-rose-border)]'
                                 : q.difficulty === 'Intermediate'
                                   ? 'bg-[var(--pm-bg)] text-[var(--pm-text)] border-[var(--pm-border)]'
-                                  : 'pm-lavender-pill'
+                                  : 'pm-burgundy-pill'
                             }`}
                           >
                             {q.difficulty}
@@ -322,7 +320,7 @@ export default function VivaPrepPage() {
                     {isOpen && (
                       <div className="px-5 pb-5 pt-3 border-t border-[var(--pm-border)] bg-[var(--pm-bg)] space-y-3.5">
                         <div className="space-y-1.5">
-                          <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--pm-primary)]">
+                          <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--pm-accent)]">
                             Model Answer to Speak in Viva
                           </span>
                           <p className="text-xs sm:text-sm text-[var(--pm-text)] leading-relaxed whitespace-pre-line">
@@ -339,7 +337,7 @@ export default function VivaPrepPage() {
                               {q.key_points.map((kp, idx) => (
                                 <span
                                   key={idx}
-                                  className="pm-lavender-pill text-[11px] font-medium px-2.5 py-1 rounded-lg"
+                                  className="pm-burgundy-pill text-[11px] font-medium px-2.5 py-1 rounded-lg"
                                 >
                                   ✓ {kp}
                                 </span>

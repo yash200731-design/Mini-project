@@ -6,14 +6,14 @@ import { apiClient } from '../lib/api'
 import { supabase } from '../lib/supabase'
 
 const CATEGORY_COLORS = {
-  'Entry Point': 'bg-[var(--pm-sage)] text-[var(--pm-primary)] border-[var(--pm-sage-border)]',
-  'Router / API': 'pm-lavender-pill',
-  'Service / Logic': 'bg-[var(--pm-sage)] text-[var(--pm-text)] border-[var(--pm-sage-border)]',
-  'UI Component': 'pm-lavender-pill',
+  'Entry Point': 'bg-[var(--pm-rose)] text-[var(--pm-accent-ink)] border-[var(--pm-rose-border)]',
+  'Router / API': 'pm-burgundy-pill',
+  'Service / Logic': 'bg-[var(--pm-rose)] text-[var(--pm-text)] border-[var(--pm-rose-border)]',
+  'UI Component': 'pm-burgundy-pill',
   'Page / View': 'bg-[var(--pm-bg)] text-[var(--pm-text)] border-[var(--pm-border)]',
-  'Database / Schema': 'bg-[#FDF6E9] text-[#7A541C] border-[#EFE0BF]',
+  'Database / Schema': 'bg-[var(--pm-warn-bg)] text-[var(--pm-warn-text)] border-[var(--pm-warn-border)]',
   'Config / Build': 'bg-[var(--pm-bg)] text-[var(--pm-text-muted)] border-[var(--pm-border)]',
-  Test: 'bg-[var(--pm-sage)]/70 text-[var(--pm-primary)] border-[var(--pm-sage-border)]',
+  Test: 'bg-[var(--pm-rose)]/70 text-[var(--pm-primary)] border-[var(--pm-rose-border)]',
   Documentation: 'bg-[var(--pm-bg)] text-[var(--pm-text-muted)] border-[var(--pm-border)]',
 }
 
@@ -32,7 +32,7 @@ export default function GitHubAnalyzerPage() {
   const [error, setError] = useState('')
   const [result, setResult] = useState(null)
 
-  const [activeTab, setActiveTab] = useState('files') // 'files' | 'overview'
+  const [activeTab, setActiveTab] = useState('files')
   const [fileSearch, setFileSearch] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('All')
   const [copied, setCopied] = useState(false)
@@ -183,7 +183,7 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--pm-border)] pb-5">
           <div>
             <div className="flex items-center gap-2">
-              <span className="pm-lavender-pill text-[10px] uppercase font-semibold tracking-wider px-2.5 py-0.5 rounded-full">
+              <span className="pm-burgundy-pill text-[10px] uppercase font-semibold tracking-wider px-2.5 py-0.5 rounded-full">
                 GitHub Codebase Intelligence
               </span>
               <span className="text-xs text-[var(--pm-text-muted)]">
@@ -277,7 +277,7 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
             >
               {analyzing ? (
                 <>
-                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#FAF9F6] border-t-transparent" />
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#FAF7F6] border-t-transparent" />
                   Analyzing Repository...
                 </>
               ) : (
@@ -292,17 +292,15 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
           </div>
         </form>
 
-        {/* Error Banner */}
         {error && (
-          <div className="rounded-xl bg-[#FDF2F2] border border-[#EED5D5] p-4 text-sm text-[#8B3A3A]">
+          <div className="rounded-xl bg-[var(--pm-danger-bg)] border border-[var(--pm-danger-border)] p-4 text-sm text-[var(--pm-danger-text)]">
             {error}
           </div>
         )}
 
-        {/* Loading State */}
         {analyzing && (
           <div className="pm-card p-12 text-center space-y-3">
-            <div className="h-9 w-9 mx-auto animate-spin rounded-full border-3 border-[var(--pm-primary)] border-t-transparent" />
+            <div className="h-9 w-9 mx-auto animate-spin rounded-full border-3 border-[var(--pm-accent)] border-t-transparent" />
             <h3 className="font-heading text-sm font-bold text-[var(--pm-text)]">
               Inspecting repository tree &amp; source files...
             </h3>
@@ -312,10 +310,9 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
           </div>
         )}
 
-        {/* Empty Initial State */}
         {!analyzing && !result && (
           <div className="pm-card border-dashed p-12 text-center space-y-3">
-            <div className="w-12 h-12 mx-auto rounded-2xl bg-[var(--pm-sage)] border border-[var(--pm-sage-border)] flex items-center justify-center text-[var(--pm-primary)]">
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-[var(--pm-rose)] border border-[var(--pm-rose-border)] flex items-center justify-center text-[var(--pm-accent-ink)]">
               <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                 <polyline points="16 18 22 12 16 6" />
                 <polyline points="8 6 2 12 8 18" />
@@ -330,19 +327,17 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
           </div>
         )}
 
-        {/* Analysis Results */}
         {!analyzing && result && (
           <div className="space-y-6">
-            {/* Repository Overview Header */}
             <section className="pm-card p-6 space-y-4">
               <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
                 <div className="space-y-2.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="pm-lavender-pill text-xs font-semibold px-2.5 py-0.5 rounded-full">
+                    <span className="pm-burgundy-pill text-xs font-semibold px-2.5 py-0.5 rounded-full">
                       Branch: {result.branch}
                     </span>
                     {result.primary_language && (
-                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[var(--pm-sage)] text-[var(--pm-primary)] border border-[var(--pm-sage-border)]">
+                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[var(--pm-rose)] text-[var(--pm-accent-ink)] border border-[var(--pm-rose-border)]">
                         {result.primary_language}
                       </span>
                     )}
@@ -384,8 +379,8 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
               </div>
 
               {result.project_alignment && (
-                <div className="rounded-xl bg-[var(--pm-sage)]/55 border border-[var(--pm-sage-border)] p-4 space-y-1">
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--pm-primary)]">
+                <div className="rounded-xl bg-[var(--pm-rose)]/65 border border-[var(--pm-rose-border)] p-4 space-y-1">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--pm-accent-ink)]">
                     Alignment With Project: {result.project_title}
                   </div>
                   <p className="text-xs sm:text-sm text-[var(--pm-text)] leading-relaxed">
@@ -402,12 +397,12 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
                 onClick={() => setActiveTab('files')}
                 className={`pb-3 px-4 text-sm font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
                   activeTab === 'files'
-                    ? 'border-[var(--pm-primary)] text-[var(--pm-text)]'
+                    ? 'border-[var(--pm-accent)] text-[var(--pm-text)]'
                     : 'border-transparent text-[var(--pm-text-muted)] hover:text-[var(--pm-text)]'
                 }`}
               >
                 File-by-File Functions
-                <span className="pm-lavender-pill text-[10px] font-semibold px-2 py-0.5 rounded-full">
+                <span className="pm-burgundy-pill text-[10px] font-semibold px-2 py-0.5 rounded-full">
                   {result.file_functions?.length || 0}
                 </span>
               </button>
@@ -417,7 +412,7 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
                 onClick={() => setActiveTab('overview')}
                 className={`pb-3 px-4 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
                   activeTab === 'overview'
-                    ? 'border-[var(--pm-primary)] text-[var(--pm-text)]'
+                    ? 'border-[var(--pm-accent)] text-[var(--pm-text)]'
                     : 'border-transparent text-[var(--pm-text-muted)] hover:text-[var(--pm-text)]'
                 }`}
               >
@@ -425,7 +420,6 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
               </button>
             </div>
 
-            {/* Tab 1: File-by-File Breakdown */}
             {activeTab === 'files' && (
               <section className="space-y-4">
                 <div className="pm-card flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between p-3">
@@ -457,8 +451,8 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
                         onClick={() => setSelectedCategory(cat)}
                         className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
                           selectedCategory === cat
-                            ? 'bg-[var(--pm-primary)] text-[#FAF9F6]'
-                            : 'bg-[var(--pm-bg)] text-[var(--pm-text-muted)] border border-[var(--pm-border)] hover:bg-[var(--pm-sage)]/55 hover:text-[var(--pm-text)]'
+                            ? 'bg-[var(--pm-primary)] text-[#FAF7F6]'
+                            : 'bg-[var(--pm-bg)] text-[var(--pm-text-muted)] border border-[var(--pm-border)] hover:bg-[var(--pm-hover)] hover:text-[var(--pm-text)]'
                         }`}
                       >
                         {cat}
@@ -486,7 +480,7 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div className="flex items-center gap-2 min-w-0">
                               <svg
-                                className="w-4 h-4 text-[var(--pm-primary)] shrink-0"
+                                className="w-4 h-4 text-[var(--pm-accent)] shrink-0"
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
@@ -536,7 +530,7 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
                               {fileItem.dependencies.map((dep, idx) => (
                                 <span
                                   key={idx}
-                                  className="text-[11px] px-2 py-0.5 rounded-md bg-[var(--pm-sage)]/55 text-[var(--pm-text)] border border-[var(--pm-sage-border)]"
+                                  className="text-[11px] px-2 py-0.5 rounded-md bg-[var(--pm-rose)]/60 text-[var(--pm-text)] border border-[var(--pm-rose-border)]"
                                 >
                                   {dep}
                                 </span>
@@ -551,7 +545,6 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
               </section>
             )}
 
-            {/* Tab 2: Architecture Overview & Flow */}
             {activeTab === 'overview' && (
               <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div className="lg:col-span-2 space-y-6">
@@ -572,7 +565,7 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
                       <ol className="space-y-3">
                         {result.architecture_flow.map((step, idx) => (
                           <li key={idx} className="flex items-start gap-3 text-sm text-[var(--pm-text-muted)]">
-                            <span className="w-6 h-6 rounded-full bg-[var(--pm-sage)] text-[var(--pm-primary)] font-bold text-xs flex items-center justify-center shrink-0 border border-[var(--pm-sage-border)]">
+                            <span className="w-6 h-6 rounded-full bg-[var(--pm-rose)] text-[var(--pm-accent-ink)] font-bold text-xs flex items-center justify-center shrink-0 border border-[var(--pm-rose-border)]">
                               {idx + 1}
                             </span>
                             <span className="leading-relaxed pt-0.5">{step}</span>
@@ -593,7 +586,7 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
                         {result.tech_stack.map((tech, idx) => (
                           <span
                             key={idx}
-                            className="text-xs font-semibold px-3 py-1 rounded-lg bg-[var(--pm-sage)]/70 text-[var(--pm-primary)] border border-[var(--pm-sage-border)]"
+                            className="text-xs font-semibold px-3 py-1 rounded-lg bg-[var(--pm-rose)]/75 text-[var(--pm-text)] border border-[var(--pm-rose-border)]"
                           >
                             {tech}
                           </span>
@@ -613,7 +606,7 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
                             key={idx}
                             className="flex items-start gap-2 text-xs text-[var(--pm-text-muted)] leading-relaxed"
                           >
-                            <span className="text-[var(--pm-lavender-ink)] font-bold mt-0.5">&bull;</span>
+                            <span className="text-[var(--pm-accent)] font-bold mt-0.5">&bull;</span>
                             <span>{note}</span>
                           </li>
                         ))}

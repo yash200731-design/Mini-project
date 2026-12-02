@@ -119,9 +119,9 @@ export default function AppLayout({ children, activeProjectId = null, activeProj
   return (
     <div className="min-h-screen bg-[var(--pm-bg)] text-[var(--pm-text)] flex flex-col md:flex-row transition-colors duration-200">
       {/* Mobile Top Header */}
-      <header className="md:hidden flex items-center justify-between px-4 py-3 bg-[var(--pm-sage)] border-b border-[var(--pm-sage-border)] sticky top-0 z-40">
+      <header className="md:hidden flex items-center justify-between px-4 py-3 bg-[var(--pm-rose)] border-b border-[var(--pm-rose-border)] sticky top-0 z-40">
         <Link to="/dashboard" className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-[var(--pm-primary)] flex items-center justify-center text-[#FAF9F6] font-heading font-bold text-xs tracking-tight">
+          <div className="w-8 h-8 rounded-xl bg-[var(--pm-primary)] flex items-center justify-center text-[#FAF7F6] font-heading font-bold text-xs tracking-tight">
             PM
           </div>
           <span className="font-heading font-bold text-base text-[var(--pm-text)]">
@@ -133,8 +133,8 @@ export default function AppLayout({ children, activeProjectId = null, activeProj
           <button
             type="button"
             onClick={toggleTheme}
-            className="p-2 rounded-xl text-[var(--pm-text)] hover:bg-[var(--pm-sage-hover)] transition-colors cursor-pointer"
-            title={isDark ? 'Switch to Warm Ivory theme' : 'Switch to Dark theme'}
+            className="p-2 rounded-xl text-[var(--pm-text)] hover:bg-[var(--pm-rose-hover)] transition-colors cursor-pointer"
+            title={isDark ? 'Switch to Porcelain theme' : 'Switch to Dark theme'}
             aria-label="Toggle theme"
           >
             {isDark ? (
@@ -160,7 +160,7 @@ export default function AppLayout({ children, activeProjectId = null, activeProj
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle navigation menu"
-            className="p-2 rounded-xl text-[var(--pm-text)] hover:bg-[var(--pm-sage-hover)] transition-colors cursor-pointer"
+            className="p-2 rounded-xl text-[var(--pm-text)] hover:bg-[var(--pm-rose-hover)] transition-colors cursor-pointer"
           >
             <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               {mobileMenuOpen ? (
@@ -173,16 +173,16 @@ export default function AppLayout({ children, activeProjectId = null, activeProj
         </div>
       </header>
 
-      {/* Soft Sage Sidebar Navigation (20% Surface) */}
+      {/* Dusty Rose Sidebar Navigation (20% Surface) */}
       <aside
         className={`${
           mobileMenuOpen ? 'flex' : 'hidden'
-        } md:flex md:sticky md:top-0 md:h-screen w-full md:w-68 shrink-0 bg-[var(--pm-sage)] border-b md:border-b-0 md:border-r border-[var(--pm-sage-border)] flex-col justify-between p-4 sm:p-5 z-30 overflow-y-auto`}
+        } md:flex md:sticky md:top-0 md:h-screen w-full md:w-68 shrink-0 bg-[var(--pm-rose)] border-b md:border-b-0 md:border-r border-[var(--pm-rose-border)] flex-col justify-between p-4 sm:p-5 z-30 overflow-y-auto`}
       >
         <div className="space-y-6">
           {/* Brand Logo */}
           <Link to="/dashboard" className="hidden md:flex items-center gap-3 px-1.5 py-1">
-            <div className="w-9 h-9 rounded-xl bg-[var(--pm-primary)] flex items-center justify-center text-[#FAF9F6] font-heading font-bold text-sm tracking-tight">
+            <div className="w-9 h-9 rounded-xl bg-[var(--pm-primary)] flex items-center justify-center text-[#FAF7F6] font-heading font-bold text-sm tracking-tight">
               PM
             </div>
             <div>
@@ -190,7 +190,7 @@ export default function AppLayout({ children, activeProjectId = null, activeProj
                 ProjectMentor
               </div>
               <div className="text-[11px] font-medium text-[var(--pm-text-muted)] mt-0.5 flex items-center gap-1.5">
-                <span className="inline-block w-1.5 h-1.5 rounded-full bg-[var(--pm-lavender)]" />
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-[var(--pm-accent)]" />
                 Academic AI Suite
               </div>
             </div>
@@ -198,9 +198,9 @@ export default function AppLayout({ children, activeProjectId = null, activeProj
 
           {/* Active Project Context Pill */}
           {activeProjectTitle && (
-            <div className="rounded-xl bg-[var(--pm-card)] border border-[var(--pm-sage-border)] p-3.5 shadow-2xs">
+            <div className="rounded-xl bg-[var(--pm-card)] border border-[var(--pm-rose-border)] p-3.5 shadow-2xs">
               <div className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[var(--pm-lavender)] shrink-0" />
+                <span className="w-2 h-2 rounded-full bg-[var(--pm-accent)] shrink-0" />
                 <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--pm-text-muted)]">
                   Active Workspace
                 </span>
@@ -222,12 +222,12 @@ export default function AppLayout({ children, activeProjectId = null, activeProj
                   onClick={() => setMobileMenuOpen(false)}
                   className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-medium transition-all duration-150 ${
                     active
-                      ? 'bg-[var(--pm-primary)] text-[#FAF9F6] shadow-xs'
-                      : 'text-[var(--pm-text)] hover:bg-[var(--pm-sage-hover)]'
+                      ? 'bg-[var(--pm-primary)] text-[#FAF7F6] shadow-xs'
+                      : 'text-[var(--pm-text)] hover:bg-[var(--pm-rose-hover)]'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className={active ? 'text-[#FAF9F6]' : 'text-[var(--pm-text-muted)]'}>
+                    <span className={active ? 'text-[#FAF7F6]' : 'text-[var(--pm-text-muted)]'}>
                       {item.icon}
                     </span>
                     <span className="truncate">{item.name}</span>
@@ -236,8 +236,8 @@ export default function AppLayout({ children, activeProjectId = null, activeProj
                     <span
                       className={`text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wide shrink-0 ${
                         active
-                          ? 'bg-[#B8A7C9]/30 text-[#FAF9F6] border border-[#B8A7C9]/45'
-                          : 'bg-[var(--pm-lavender-soft)] text-[var(--pm-lavender-ink)] border border-[var(--pm-lavender-border)]'
+                          ? 'bg-[#FAF7F6]/15 text-[#FAF7F6] border border-[#FAF7F6]/25'
+                          : 'pm-burgundy-pill'
                       }`}
                     >
                       {item.badge}
@@ -250,23 +250,23 @@ export default function AppLayout({ children, activeProjectId = null, activeProj
         </div>
 
         {/* Footer Info & Logout */}
-        <div className="pt-5 mt-6 border-t border-[var(--pm-sage-border)] space-y-3">
+        <div className="pt-5 mt-6 border-t border-[var(--pm-rose-border)] space-y-3">
           {/* Appearance Toggle (Desktop) */}
           <div className="hidden md:flex items-center justify-between px-1.5 text-xs text-[var(--pm-text-muted)]">
             <span>Appearance</span>
             <button
               type="button"
               onClick={toggleTheme}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--pm-card)] border border-[var(--pm-sage-border)] text-[var(--pm-text)] hover:bg-[var(--pm-bg)] text-[11px] font-medium transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--pm-card)] border border-[var(--pm-rose-border)] text-[var(--pm-text)] hover:bg-[var(--pm-hover)] text-[11px] font-medium transition-colors cursor-pointer"
             >
-              {isDark ? 'Ivory Mode' : 'Dark Mode'}
+              {isDark ? 'Porcelain Mode' : 'Dark Mode'}
             </button>
           </div>
 
           {/* User Profile Card */}
-          <div className="flex items-center justify-between gap-2.5 rounded-xl bg-[var(--pm-card)] border border-[var(--pm-sage-border)] p-2.5">
+          <div className="flex items-center justify-between gap-2.5 rounded-xl bg-[var(--pm-card)] border border-[var(--pm-rose-border)] p-2.5">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-[var(--pm-lavender-soft)] border border-[var(--pm-lavender-border)] text-[var(--pm-lavender-ink)] flex items-center justify-center text-xs font-heading font-bold shrink-0">
+              <div className="w-8 h-8 rounded-lg bg-[var(--pm-accent-soft)] border border-[var(--pm-accent-border)] text-[var(--pm-accent-ink)] flex items-center justify-center text-xs font-heading font-bold shrink-0">
                 {initials}
               </div>
               <div className="min-w-0">
@@ -281,7 +281,7 @@ export default function AppLayout({ children, activeProjectId = null, activeProj
               onClick={logout}
               title="Sign Out"
               aria-label="Sign Out"
-              className="p-1.5 rounded-lg text-[var(--pm-text-muted)] hover:text-[#8B3A3A] hover:bg-[#FDF2F2] transition-colors cursor-pointer shrink-0"
+              className="p-1.5 rounded-lg text-[var(--pm-text-muted)] hover:text-[var(--pm-danger-text)] hover:bg-[var(--pm-danger-bg)] transition-colors cursor-pointer shrink-0"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
@@ -293,7 +293,7 @@ export default function AppLayout({ children, activeProjectId = null, activeProj
         </div>
       </aside>
 
-      {/* Main Content Canvas (70% Warm Ivory) */}
+      {/* Main Content Canvas (70% Porcelain) */}
       <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-10 py-6 sm:py-8">
         <div className="max-w-7xl mx-auto">
           {children}

@@ -35,7 +35,6 @@ export default function ProjectsPage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [viewMode, setViewMode] = useState('grid') // 'grid' | 'list'
 
-  // Modal States
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [newTitle, setNewTitle] = useState('')
   const [newDesc, setNewDesc] = useState('')
@@ -359,7 +358,7 @@ export default function ProjectsPage() {
               {filteredProjects.length} {filteredProjects.length === 1 ? 'project' : 'projects'}
             </span>
             <div className="h-4 w-px bg-[var(--pm-border)]" />
-            <div className="inline-flex rounded-xl border border-[var(--pm-sage-border)] p-0.5 bg-[var(--pm-sage)]/60">
+            <div className="inline-flex rounded-xl border border-[var(--pm-rose-border)] p-0.5 bg-[var(--pm-rose)]/70">
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
@@ -402,7 +401,7 @@ export default function ProjectsPage() {
 
         {/* Error Alert */}
         {error && (
-          <div className="rounded-xl bg-[#FDF2F2] border border-[#EED5D5] p-4 text-sm text-[#8B3A3A] flex items-center justify-between">
+          <div className="rounded-xl bg-[var(--pm-danger-bg)] border border-[var(--pm-danger-border)] p-4 text-sm text-[var(--pm-danger-text)] flex items-center justify-between">
             <span>{error}</span>
             <button
               type="button"
@@ -417,12 +416,12 @@ export default function ProjectsPage() {
         {/* Loading Spinner */}
         {loading ? (
           <div className="flex flex-col items-center justify-center py-20 text-[var(--pm-text-muted)]">
-            <div className="h-8 w-8 animate-spin rounded-full border-3 border-[var(--pm-primary)] border-t-transparent mb-3" />
+            <div className="h-8 w-8 animate-spin rounded-full border-3 border-[var(--pm-accent)] border-t-transparent mb-3" />
             <p className="text-sm">Loading your academic projects...</p>
           </div>
         ) : filteredProjects.length === 0 ? (
           <div className="pm-card border-dashed p-12 text-center">
-            <div className="w-14 h-14 mx-auto rounded-2xl bg-[var(--pm-sage)] border border-[var(--pm-sage-border)] flex items-center justify-center text-[var(--pm-primary)] mb-4">
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-[var(--pm-rose)] border border-[var(--pm-rose-border)] flex items-center justify-center text-[var(--pm-accent-ink)] mb-4">
               <svg className="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
                 <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
               </svg>
@@ -446,23 +445,22 @@ export default function ProjectsPage() {
             )}
           </div>
         ) : viewMode === 'grid' ? (
-          /* Grid View */
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {filteredProjects.map((project) => (
               <div
                 key={project.id}
-                className="group pm-card p-5 hover:border-[var(--pm-sage-border)] transition-all duration-200 flex flex-col justify-between"
+                className="group pm-card p-5 hover:border-[var(--pm-rose-border)] transition-all duration-200 flex flex-col justify-between"
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
-                    <span className="pm-lavender-pill text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+                    <span className="pm-burgundy-pill text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
                       Project
                     </span>
                     <div className="flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
                       <button
                         type="button"
                         onClick={() => openEditModal(project)}
-                        className="p-1.5 rounded-lg text-[var(--pm-text-muted)] hover:text-[var(--pm-text)] hover:bg-[var(--pm-sage)] transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg text-[var(--pm-text-muted)] hover:text-[var(--pm-text)] hover:bg-[var(--pm-hover)] transition-colors cursor-pointer"
                         title="Edit project"
                       >
                         <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -473,7 +471,7 @@ export default function ProjectsPage() {
                       <button
                         type="button"
                         onClick={() => setProjectToDelete(project)}
-                        className="p-1.5 rounded-lg text-[var(--pm-text-muted)] hover:text-[#8B3A3A] hover:bg-[#FDF2F2] transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg text-[var(--pm-text-muted)] hover:text-[var(--pm-danger-text)] hover:bg-[var(--pm-danger-bg)] transition-colors cursor-pointer"
                         title="Delete project"
                       >
                         <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -517,21 +515,21 @@ export default function ProjectsPage() {
                   <div className="grid grid-cols-3 gap-1.5 text-[11px] font-semibold text-center">
                     <Link
                       to={`/projects/${project.id}`}
-                      className="pm-lavender-pill py-1.5 px-1 rounded-xl hover:opacity-90 transition-opacity"
+                      className="pm-burgundy-pill py-1.5 px-1 rounded-xl hover:opacity-90 transition-opacity"
                       title="Open RAG AI Chatbot"
                     >
                       AI Chat
                     </Link>
                     <Link
                       to={`/projects/${project.id}/analyzer`}
-                      className="py-1.5 px-1 rounded-xl bg-[var(--pm-sage)]/75 hover:bg-[var(--pm-sage)] text-[var(--pm-text)] border border-[var(--pm-sage-border)] transition-colors"
+                      className="py-1.5 px-1 rounded-xl bg-[var(--pm-rose)]/75 hover:bg-[var(--pm-rose)] text-[var(--pm-text)] border border-[var(--pm-rose-border)] transition-colors"
                       title="Analyze SRS Requirements"
                     >
                       SRS Audit
                     </Link>
                     <Link
                       to={`/projects/${project.id}/viva`}
-                      className="py-1.5 px-1 rounded-xl bg-[var(--pm-bg)] hover:bg-[var(--pm-sage)]/55 text-[var(--pm-text)] border border-[var(--pm-border)] transition-colors"
+                      className="py-1.5 px-1 rounded-xl bg-[var(--pm-bg)] hover:bg-[var(--pm-hover)] text-[var(--pm-text)] border border-[var(--pm-border)] transition-colors"
                       title="Practice Viva Questions"
                     >
                       Viva Prep
@@ -542,12 +540,11 @@ export default function ProjectsPage() {
             ))}
           </div>
         ) : (
-          /* List View */
           <div className="pm-card overflow-hidden divide-y divide-[var(--pm-border)]">
             {filteredProjects.map((project) => (
               <div
                 key={project.id}
-                className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[var(--pm-bg)] transition-colors"
+                className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[var(--pm-hover)]/45 transition-colors"
               >
                 <div className="space-y-1.5 flex-1 min-w-0">
                   <div className="flex items-center gap-2">
@@ -558,7 +555,7 @@ export default function ProjectsPage() {
                       {project.title}
                     </Link>
                     {project.tech_stack && (
-                      <span className="text-[10px] font-medium text-[var(--pm-text)] bg-[var(--pm-sage)]/65 px-2 py-0.5 rounded-md border border-[var(--pm-sage-border)] truncate max-w-[160px]">
+                      <span className="text-[10px] font-medium text-[var(--pm-text)] bg-[var(--pm-rose)]/70 px-2 py-0.5 rounded-md border border-[var(--pm-rose-border)] truncate max-w-[160px]">
                         {project.tech_stack}
                       </span>
                     )}
@@ -581,7 +578,7 @@ export default function ProjectsPage() {
                   <button
                     type="button"
                     onClick={() => openEditModal(project)}
-                    className="p-1.5 text-[var(--pm-text-muted)] hover:text-[var(--pm-text)] hover:bg-[var(--pm-sage)] rounded-lg transition-colors cursor-pointer"
+                    className="p-1.5 text-[var(--pm-text-muted)] hover:text-[var(--pm-text)] hover:bg-[var(--pm-hover)] rounded-lg transition-colors cursor-pointer"
                     title="Edit"
                   >
                     <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -592,7 +589,7 @@ export default function ProjectsPage() {
                   <button
                     type="button"
                     onClick={() => setProjectToDelete(project)}
-                    className="p-1.5 text-[var(--pm-text-muted)] hover:text-[#8B3A3A] hover:bg-[#FDF2F2] rounded-lg transition-colors cursor-pointer"
+                    className="p-1.5 text-[var(--pm-text-muted)] hover:text-[var(--pm-danger-text)] hover:bg-[var(--pm-danger-bg)] rounded-lg transition-colors cursor-pointer"
                     title="Delete"
                   >
                     <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -608,7 +605,7 @@ export default function ProjectsPage() {
 
         {/* Create Modal */}
         {showCreateModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#303B35]/40 backdrop-blur-[2px] p-4">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--pm-scrim)] p-4">
             <div className="pm-card w-full max-w-lg p-6 shadow-xl space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-heading text-lg font-bold text-[var(--pm-text)]">Create New Project</h3>
@@ -622,7 +619,7 @@ export default function ProjectsPage() {
               </div>
 
               {createError && (
-                <div className="rounded-xl bg-[#FDF2F2] border border-[#EED5D5] p-3 text-xs text-[#8B3A3A]">
+                <div className="rounded-xl bg-[var(--pm-danger-bg)] border border-[var(--pm-danger-border)] p-3 text-xs text-[var(--pm-danger-text)]">
                   {createError}
                 </div>
               )}
@@ -691,7 +688,7 @@ export default function ProjectsPage() {
 
         {/* Edit Modal */}
         {editingProject && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#303B35]/40 backdrop-blur-[2px] p-4">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--pm-scrim)] p-4">
             <div className="pm-card w-full max-w-lg p-6 shadow-xl space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-heading text-lg font-bold text-[var(--pm-text)]">Edit Project</h3>
@@ -705,7 +702,7 @@ export default function ProjectsPage() {
               </div>
 
               {editError && (
-                <div className="rounded-xl bg-[#FDF2F2] border border-[#EED5D5] p-3 text-xs text-[#8B3A3A]">
+                <div className="rounded-xl bg-[var(--pm-danger-bg)] border border-[var(--pm-danger-border)] p-3 text-xs text-[var(--pm-danger-text)]">
                   {editError}
                 </div>
               )}
@@ -771,7 +768,7 @@ export default function ProjectsPage() {
 
         {/* Delete Confirmation Modal */}
         {projectToDelete && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#303B35]/40 backdrop-blur-[2px] p-4">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--pm-scrim)] p-4">
             <div className="pm-card w-full max-w-md p-6 shadow-xl space-y-4">
               <h3 className="font-heading text-lg font-bold text-[var(--pm-text)]">Delete Project</h3>
               <p className="text-sm text-[var(--pm-text-muted)] leading-relaxed">
@@ -793,7 +790,7 @@ export default function ProjectsPage() {
                   type="button"
                   disabled={deleting}
                   onClick={handleDeleteProject}
-                  className="rounded-xl px-4 py-2 text-xs font-semibold bg-[#8B3A3A] text-[#FAF9F6] hover:bg-[#752E2E] disabled:opacity-50 cursor-pointer transition-colors"
+                  className="rounded-xl px-4 py-2 text-xs font-semibold bg-[var(--pm-danger-btn)] text-[#FAF7F6] hover:bg-[var(--pm-danger-btn-hover)] disabled:opacity-50 cursor-pointer transition-colors"
                 >
                   {deleting ? 'Deleting...' : 'Delete Project'}
                 </button>
