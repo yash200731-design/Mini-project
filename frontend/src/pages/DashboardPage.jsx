@@ -129,7 +129,6 @@ export default function DashboardPage() {
       })
       setStats(res.data)
     } catch {
-      // Fallback calculation directly from Supabase
       if (supabase && user?.id) {
         try {
           const { count: projCount } = await supabase
@@ -367,20 +366,90 @@ export default function DashboardPage() {
     )
   )
 
+  const aiModules = [
+    {
+      title: 'AI Mentor Chat',
+      desc: 'Ask questions grounded in your project documents with citations.',
+      cta: 'Start Chat',
+      to: '/chat',
+      tag: 'RAG',
+      icon: (
+        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          <path d="M12 7v2" />
+          <path d="M12 11h.01" />
+        </svg>
+      ),
+    },
+    {
+      title: 'Requirement Analyzer',
+      desc: 'Extract functional & technical specs and detect missing gaps.',
+      cta: 'Audit SRS',
+      to: '/analyzer',
+      tag: 'SRS',
+      icon: (
+        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <path d="M9 11l3 3L22 4" />
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+        </svg>
+      ),
+    },
+    {
+      title: 'Paper Summarizer',
+      desc: 'Generate structured summaries for IEEE & academic papers.',
+      cta: 'Summarize Paper',
+      to: '/summarizer',
+      tag: 'AI',
+      icon: (
+        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+        </svg>
+      ),
+    },
+    {
+      title: 'Viva Preparation',
+      desc: 'Practice beginner to advanced viva questions with model answers.',
+      cta: 'Practice Viva',
+      to: '/viva',
+      tag: 'Prep',
+      icon: (
+        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+          <path d="M6 12v5c3 3 9 3 12 0v-5" />
+        </svg>
+      ),
+    },
+    {
+      title: 'GitHub Analyzer',
+      desc: 'Inspect any public GitHub repo and map every source file.',
+      cta: 'Analyze Repo',
+      to: '/github-analyzer',
+      tag: 'Repo',
+      icon: (
+        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <polyline points="16 18 22 12 16 6" />
+          <polyline points="8 6 2 12 8 18" />
+        </svg>
+      ),
+    },
+  ]
+
   return (
     <AppLayout>
       <div className="space-y-8">
-        {/* Welcome Hero Banner */}
-        <div className="rounded-2xl bg-gradient-to-r from-indigo-700 via-indigo-600 to-violet-700 p-6 sm:p-8 text-white shadow-lg shadow-indigo-700/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-xl">
-            <span className="inline-block text-[10px] font-bold uppercase tracking-widest bg-white/15 px-2.5 py-0.5 rounded-full backdrop-blur-xs">
+        {/* Welcome Banner (Soft Sage 20% Accent Surface) */}
+        <section className="pm-sage-surface rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-2xl">
+            <span className="pm-lavender-pill inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--pm-lavender-ink)]" />
               Academic Dashboard
             </span>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight leading-tight">
-              Welcome back, {studentName}!
+            <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[var(--pm-text)] tracking-tight leading-tight">
+              Welcome back, {studentName}
             </h1>
-            <p className="text-sm text-indigo-100 leading-relaxed">
-              Your AI-powered academic mentor is ready. Analyze project SRS proposals, digest research papers, and prepare for your university viva voce defense.
+            <p className="text-sm text-[var(--pm-text-muted)] leading-relaxed">
+              Manage your academic projects, analyze SRS specifications, digest research papers, and prepare for your viva voce defense.
             </p>
           </div>
 
@@ -390,225 +459,143 @@ export default function DashboardPage() {
               setShowCreateModal(true)
               setCreateError('')
             }}
-            className="shrink-0 inline-flex items-center gap-2 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 px-5 py-3 text-sm font-bold shadow-md transition cursor-pointer"
+            className="pm-btn-primary shrink-0 inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold cursor-pointer"
           >
-            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
               <path d="M12 5v14M5 12h14" />
             </svg>
             New Project
           </button>
-        </div>
+        </section>
 
-        {/* Quick Statistics Overview Grid */}
+        {/* Quick Statistics Grid */}
         <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-1">
+          <div className="pm-card p-5 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Total Projects</span>
-              <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <span className="text-xs font-medium text-[var(--pm-text-muted)]">Total Projects</span>
+              <div className="w-8 h-8 rounded-xl bg-[var(--pm-sage)] border border-[var(--pm-sage-border)] text-[var(--pm-primary)] flex items-center justify-center">
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
                   <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
                 </svg>
               </div>
             </div>
-            <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
+            <div className="font-heading text-2xl sm:text-3xl font-bold text-[var(--pm-text)]">
               {loadingStats ? '...' : stats.total_projects}
             </div>
-            <p className="text-[11px] text-slate-400">Academic workspaces</p>
+            <p className="text-[11px] text-[var(--pm-text-muted)]">Academic workspaces</p>
           </div>
 
-          <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-1">
+          <div className="pm-card p-5 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Indexed Docs</span>
-              <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <span className="text-xs font-medium text-[var(--pm-text-muted)]">Indexed Docs</span>
+              <div className="w-8 h-8 rounded-xl bg-[var(--pm-sage)] border border-[var(--pm-sage-border)] text-[var(--pm-primary)] flex items-center justify-center">
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                   <polyline points="14 2 14 8 20 8" />
                 </svg>
               </div>
             </div>
-            <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
+            <div className="font-heading text-2xl sm:text-3xl font-bold text-[var(--pm-text)]">
               {loadingStats ? '...' : stats.total_documents}
             </div>
-            <p className="text-[11px] text-slate-400">PDF, DOCX &amp; TXT</p>
+            <p className="text-[11px] text-[var(--pm-text-muted)]">PDF, DOCX &amp; TXT</p>
           </div>
 
-          <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-1">
+          <div className="pm-card p-5 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">AI Queries</span>
-              <div className="w-8 h-8 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center">
-                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <span className="text-xs font-medium text-[var(--pm-text-muted)]">AI Queries</span>
+              <div className="w-8 h-8 rounded-xl bg-[var(--pm-lavender-soft)] border border-[var(--pm-lavender-border)] text-[var(--pm-lavender-ink)] flex items-center justify-center">
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
                   <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                 </svg>
               </div>
             </div>
-            <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
+            <div className="font-heading text-2xl sm:text-3xl font-bold text-[var(--pm-text)]">
               {loadingStats ? '...' : stats.total_messages}
             </div>
-            <p className="text-[11px] text-slate-400">RAG mentor interactions</p>
+            <p className="text-[11px] text-[var(--pm-text-muted)]">RAG mentor interactions</p>
           </div>
 
-          <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-1">
+          <div className="pm-card p-5 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Viva Readiness</span>
-              <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <span className="text-xs font-medium text-[var(--pm-text-muted)]">Viva Readiness</span>
+              <div className="w-8 h-8 rounded-xl bg-[var(--pm-lavender-soft)] border border-[var(--pm-lavender-border)] text-[var(--pm-lavender-ink)] flex items-center justify-center">
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
                   <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
                   <path d="M6 12v5c3 3 9 3 12 0v-5" />
                 </svg>
               </div>
             </div>
-            <div className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
+            <div className="font-heading text-2xl sm:text-3xl font-bold text-[var(--pm-text)]">
               {vivaReadiness}%
             </div>
-            <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+            <div className="w-full bg-[var(--pm-sage)] h-1.5 rounded-full overflow-hidden">
               <div
-                className="bg-gradient-to-r from-amber-500 to-indigo-600 h-full rounded-full transition-all duration-500"
+                className="bg-[var(--pm-primary)] h-full rounded-full transition-all duration-500"
                 style={{ width: `${vivaReadiness}%` }}
               />
             </div>
           </div>
         </section>
 
-        {/* Quick Action Feature Shortcuts */}
-        <section className="space-y-3">
-          <h2 className="text-xs uppercase font-bold tracking-widest text-slate-500 dark:text-slate-400">
-            Quick Launch AI Modules
-          </h2>
+        {/* Quick Launch AI Modules */}
+        <section className="space-y-3.5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs uppercase font-semibold tracking-widest text-[var(--pm-text-muted)]">
+              AI Mentoring Suite
+            </h2>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-            <Link
-              to="/chat"
-              className="group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 hover:border-indigo-400 dark:hover:border-indigo-600 transition shadow-xs flex flex-col justify-between"
-            >
-              <div className="space-y-2">
-                <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                    <path d="M12 7v2" />
-                    <path d="M12 11h.01" />
-                  </svg>
+            {aiModules.map((mod) => (
+              <Link
+                key={mod.to}
+                to={mod.to}
+                className="group pm-card p-5 hover:border-[var(--pm-primary)]/45 transition-all duration-200 flex flex-col justify-between"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="w-9 h-9 rounded-xl bg-[var(--pm-sage)] border border-[var(--pm-sage-border)] text-[var(--pm-primary)] flex items-center justify-center">
+                      {mod.icon}
+                    </div>
+                    <span className="pm-lavender-pill text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider">
+                      {mod.tag}
+                    </span>
+                  </div>
+                  <div>
+                    <h3 className="font-heading font-bold text-[var(--pm-text)] text-sm group-hover:text-[var(--pm-primary)] transition-colors">
+                      {mod.title}
+                    </h3>
+                    <p className="text-xs text-[var(--pm-text-muted)] leading-relaxed mt-1">
+                      {mod.desc}
+                    </p>
+                  </div>
                 </div>
-                <h3 className="font-bold text-slate-900 dark:text-white text-base group-hover:text-indigo-600 transition">
-                  AI Mentor Chat
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                  Ask questions grounded in your project documents with citations.
-                </p>
-              </div>
-              <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-                Start Chat →
-              </span>
-            </Link>
-
-            <Link
-              to="/analyzer"
-              className="group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 hover:border-emerald-400 dark:hover:border-emerald-600 transition shadow-xs flex flex-col justify-between"
-            >
-              <div className="space-y-2">
-                <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M9 11l3 3L22 4" />
-                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-                  </svg>
-                </div>
-                <h3 className="font-bold text-slate-900 dark:text-white text-base group-hover:text-emerald-600 transition">
-                  Requirement Analyzer
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                  Extract functional &amp; technical requirements and detect missing gaps.
-                </p>
-              </div>
-              <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                Audit Requirements →
-              </span>
-            </Link>
-
-            <Link
-              to="/summarizer"
-              className="group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 hover:border-amber-400 dark:hover:border-amber-600 transition shadow-xs flex flex-col justify-between"
-            >
-              <div className="space-y-2">
-                <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                    <polyline points="14 2 14 8 20 8" />
-                  </svg>
-                </div>
-                <h3 className="font-bold text-slate-900 dark:text-white text-base group-hover:text-amber-600 transition">
-                  Paper Summarizer
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                  Generate structured summaries for research papers with key findings.
-                </p>
-              </div>
-              <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-amber-600 dark:text-amber-400">
-                Summarize Paper →
-              </span>
-            </Link>
-
-            <Link
-              to="/viva"
-              className="group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 hover:border-purple-400 dark:hover:border-purple-600 transition shadow-xs flex flex-col justify-between"
-            >
-              <div className="space-y-2">
-                <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center">
-                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-                    <path d="M6 12v5c3 3 9 3 12 0v-5" />
-                  </svg>
-                </div>
-                <h3 className="font-bold text-slate-900 dark:text-white text-base group-hover:text-purple-600 transition">
-                  Viva Preparation
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                  Practice beginner to advanced viva questions with model answers.
-                </p>
-              </div>
-              <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-purple-600 dark:text-purple-400">
-                Practice Viva →
-              </span>
-            </Link>
-
-            <Link
-              to="/github-analyzer"
-              className="group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 hover:border-sky-400 dark:hover:border-sky-600 transition shadow-xs flex flex-col justify-between"
-            >
-              <div className="space-y-2">
-                <div className="w-10 h-10 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center">
-                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <polyline points="16 18 22 12 16 6" />
-                    <polyline points="8 6 2 12 8 18" />
-                  </svg>
-                </div>
-                <h3 className="font-bold text-slate-900 dark:text-white text-base group-hover:text-sky-600 transition">
-                  GitHub Analyzer
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                  Inspect any GitHub repo and get the exact function of every file.
-                </p>
-              </div>
-              <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-sky-600 dark:text-sky-400">
-                Analyze Repo →
-              </span>
-            </Link>
+                <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[var(--pm-primary)]">
+                  {mod.cta}
+                  <span className="transition-transform duration-150 group-hover:translate-x-0.5">&rarr;</span>
+                </span>
+              </Link>
+            ))}
           </div>
         </section>
 
         {/* Recent Projects Section */}
         <section className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+            <h2 className="font-heading text-lg font-bold text-[var(--pm-text)]">
               Recent Projects ({projects.length})
             </h2>
             <Link
               to="/projects"
-              className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+              className="text-xs font-semibold text-[var(--pm-primary)] hover:underline underline-offset-4"
             >
-              View All Projects →
+              View All Projects &rarr;
             </Link>
           </div>
 
           {projectError && (
-            <div className="rounded-xl border border-rose-200 dark:border-rose-900/50 bg-rose-50 dark:bg-rose-950/40 p-4 text-sm text-rose-800 dark:text-rose-300 flex items-center justify-between">
+            <div className="rounded-xl border border-[#EED5D5] bg-[#FDF2F2] p-4 text-sm text-[#8B3A3A] flex items-center justify-between">
               <span>{projectError}</span>
               <button
                 type="button"
@@ -625,26 +612,26 @@ export default function DashboardPage() {
               {[1, 2, 3].map((n) => (
                 <div
                   key={n}
-                  className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-3 animate-pulse"
+                  className="pm-card p-6 space-y-3 animate-pulse"
                 >
-                  <div className="h-5 bg-slate-200 dark:bg-slate-800 rounded-md w-3/4" />
-                  <div className="h-4 bg-slate-100 dark:bg-slate-800 rounded-md w-full" />
-                  <div className="h-4 bg-slate-100 dark:bg-slate-800 rounded-md w-1/2" />
+                  <div className="h-5 bg-[var(--pm-sage)] rounded-md w-3/4" />
+                  <div className="h-4 bg-[var(--pm-sage)]/60 rounded-md w-full" />
+                  <div className="h-4 bg-[var(--pm-sage)]/60 rounded-md w-1/2" />
                 </div>
               ))}
             </div>
           ) : projects.length === 0 ? (
-            <div className="rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-800 p-10 text-center space-y-3">
-              <div className="h-12 w-12 mx-auto rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-                <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <div className="pm-card border-dashed p-10 text-center space-y-3">
+              <div className="h-12 w-12 mx-auto rounded-2xl bg-[var(--pm-sage)] border border-[var(--pm-sage-border)] text-[var(--pm-primary)] flex items-center justify-center">
+                <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                   <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
                 </svg>
               </div>
-              <h3 className="text-base font-semibold text-slate-800 dark:text-slate-200">
+              <h3 className="font-heading text-base font-bold text-[var(--pm-text)]">
                 No academic projects yet
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-                Create your first project to upload research papers and begin mentoring.
+              <p className="text-xs text-[var(--pm-text-muted)] max-w-sm mx-auto leading-relaxed">
+                Create your first project to upload research papers, analyze requirements, and begin mentoring.
               </p>
               <button
                 type="button"
@@ -652,7 +639,7 @@ export default function DashboardPage() {
                   setShowCreateModal(true)
                   setCreateError('')
                 }}
-                className="mt-2 inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 cursor-pointer"
+                className="pm-btn-primary mt-2 inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold cursor-pointer"
               >
                 + Create Project
               </button>
@@ -662,37 +649,39 @@ export default function DashboardPage() {
               {projects.slice(0, 3).map((project) => (
                 <div
                   key={project.id}
-                  className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between"
+                  className="pm-card p-5 hover:border-[var(--pm-sage-border)] transition-all duration-200 flex flex-col justify-between"
                 >
-                  <div className="space-y-2">
+                  <div className="space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="font-bold text-slate-900 dark:text-white line-clamp-1 text-base">
-                        {project.title}
+                      <h3 className="font-heading font-bold text-[var(--pm-text)] line-clamp-1 text-base">
+                        <Link to={`/projects/${project.id}`} className="hover:text-[var(--pm-primary)] transition-colors">
+                          {project.title}
+                        </Link>
                       </h3>
-                      <span className="shrink-0 text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+                      <span className="shrink-0 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[var(--pm-sage)] text-[var(--pm-text)] border border-[var(--pm-sage-border)]">
                         {project.document_count} {project.document_count === 1 ? 'doc' : 'docs'}
                       </span>
                     </div>
 
                     {project.tech_stack && (
-                      <span className="inline-block text-[11px] font-medium text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-900 px-2 py-0.5 rounded-md truncate max-w-full">
+                      <span className="inline-block text-[11px] font-medium text-[var(--pm-text)] bg-[var(--pm-bg)] border border-[var(--pm-border)] px-2.5 py-0.5 rounded-lg truncate max-w-full">
                         {project.tech_stack}
                       </span>
                     )}
 
-                    <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-[var(--pm-text-muted)] line-clamp-2 leading-relaxed">
                       {project.description || 'No description provided.'}
                     </p>
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-400">
+                  <div className="mt-5 pt-3.5 border-t border-[var(--pm-border)] flex items-center justify-between text-xs text-[var(--pm-text-muted)]">
                     <span>{new Date(project.created_at).toLocaleDateString()}</span>
 
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => openEditModal(project)}
-                        className="p-1 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                        className="p-1.5 rounded-lg text-[var(--pm-text-muted)] hover:text-[var(--pm-text)] hover:bg-[var(--pm-sage)] transition-colors cursor-pointer"
                         title="Edit project"
                       >
                         <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -704,7 +693,7 @@ export default function DashboardPage() {
                       <button
                         type="button"
                         onClick={() => setProjectToDelete(project)}
-                        className="p-1 rounded-md text-slate-400 hover:text-rose-600 cursor-pointer"
+                        className="p-1.5 rounded-lg text-[var(--pm-text-muted)] hover:text-[#8B3A3A] hover:bg-[#FDF2F2] transition-colors cursor-pointer"
                         title="Delete project"
                       >
                         <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -715,7 +704,7 @@ export default function DashboardPage() {
 
                       <Link
                         to={`/projects/${project.id}`}
-                        className="ml-1 inline-flex items-center gap-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-900 px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition"
+                        className="ml-1 inline-flex items-center gap-1 rounded-lg bg-[var(--pm-primary)] px-3 py-1.5 text-xs font-semibold text-[#FAF9F6] hover:bg-[var(--pm-primary-hover)] transition-colors"
                       >
                         Open
                         <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -732,20 +721,20 @@ export default function DashboardPage() {
 
         {/* Recent Activity Timeline */}
         {stats.recent_activities?.length > 0 && (
-          <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-xs space-y-4">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+          <section className="pm-card p-6 space-y-4">
+            <h3 className="font-heading text-base font-bold text-[var(--pm-text)]">
               Recent Activity Timeline
             </h3>
             <div className="space-y-3">
               {stats.recent_activities.map((act, idx) => (
                 <div key={idx} className="flex items-start gap-3 text-xs">
-                  <div className="w-2 h-2 rounded-full bg-indigo-500 mt-1.5 shrink-0" />
+                  <div className="w-2 h-2 rounded-full bg-[var(--pm-lavender)] mt-1.5 shrink-0" />
                   <div className="flex-1 min-w-0">
-                    <p className="text-slate-800 dark:text-slate-200 font-medium">
+                    <p className="text-[var(--pm-text)] font-medium">
                       {act.title}
                     </p>
-                    <p className="text-slate-400 text-[11px]">
-                      {act.description} • {new Date(act.timestamp).toLocaleDateString()}
+                    <p className="text-[var(--pm-text-muted)] text-[11px]">
+                      {act.description} &bull; {new Date(act.timestamp).toLocaleDateString()}
                     </p>
                   </div>
                 </div>
@@ -756,28 +745,28 @@ export default function DashboardPage() {
 
         {/* Create Project Modal */}
         {showCreateModal && (
-          <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 dark:border-slate-800 space-y-4">
+          <div className="fixed inset-0 z-50 bg-[#303B35]/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+            <div className="pm-card max-w-md w-full p-6 space-y-4 shadow-xl">
               <div className="flex items-center justify-between">
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">Create Academic Project</h3>
+                <h3 className="font-heading text-lg font-bold text-[var(--pm-text)]">Create Academic Project</h3>
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                  className="p-1 rounded-lg text-[var(--pm-text-muted)] hover:text-[var(--pm-text)] cursor-pointer"
                 >
                   ✕
                 </button>
               </div>
 
               {createError && (
-                <div className="rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 p-3 text-xs text-rose-700 dark:text-rose-300">
+                <div className="rounded-xl bg-[#FDF2F2] border border-[#EED5D5] p-3 text-xs text-[#8B3A3A]">
                   {createError}
                 </div>
               )}
 
               <form onSubmit={handleCreateProject} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-[var(--pm-text)] mb-1.5">
                     Project Title *
                   </label>
                   <input
@@ -786,12 +775,12 @@ export default function DashboardPage() {
                     value={newTitle}
                     onChange={(e) => setNewTitle(e.target.value)}
                     placeholder="e.g. Distributed Cloud File Storage"
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
+                    className="pm-input w-full px-3.5 py-2 text-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-[var(--pm-text)] mb-1.5">
                     Technology Stack (Optional)
                   </label>
                   <input
@@ -799,12 +788,12 @@ export default function DashboardPage() {
                     value={newTechStack}
                     onChange={(e) => setNewTechStack(e.target.value)}
                     placeholder="e.g. Python, React, Supabase, pgvector"
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
+                    className="pm-input w-full px-3.5 py-2 text-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-[var(--pm-text)] mb-1.5">
                     Description (Optional)
                   </label>
                   <textarea
@@ -812,7 +801,7 @@ export default function DashboardPage() {
                     value={newDesc}
                     onChange={(e) => setNewDesc(e.target.value)}
                     placeholder="Brief description of the problem statement and scope..."
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
+                    className="pm-input w-full px-3.5 py-2 text-sm"
                   />
                 </div>
 
@@ -820,14 +809,14 @@ export default function DashboardPage() {
                   <button
                     type="button"
                     onClick={() => setShowCreateModal(false)}
-                    className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    className="pm-btn-secondary px-4 py-2 text-xs font-semibold cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={creating}
-                    className="px-5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500 disabled:opacity-50"
+                    className="pm-btn-primary px-5 py-2 text-xs font-semibold disabled:opacity-50 cursor-pointer"
                   >
                     {creating ? 'Creating...' : 'Create Project'}
                   </button>
@@ -839,28 +828,28 @@ export default function DashboardPage() {
 
         {/* Edit Project Modal */}
         {editingProject && (
-          <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 dark:border-slate-800 space-y-4">
+          <div className="fixed inset-0 z-50 bg-[#303B35]/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+            <div className="pm-card max-w-md w-full p-6 space-y-4 shadow-xl">
               <div className="flex items-center justify-between">
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">Edit Academic Project</h3>
+                <h3 className="font-heading text-lg font-bold text-[var(--pm-text)]">Edit Academic Project</h3>
                 <button
                   type="button"
                   onClick={() => setEditingProject(null)}
-                  className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                  className="p-1 rounded-lg text-[var(--pm-text-muted)] hover:text-[var(--pm-text)] cursor-pointer"
                 >
                   ✕
                 </button>
               </div>
 
               {editError && (
-                <div className="rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 p-3 text-xs text-rose-700 dark:text-rose-300">
+                <div className="rounded-xl bg-[#FDF2F2] border border-[#EED5D5] p-3 text-xs text-[#8B3A3A]">
                   {editError}
                 </div>
               )}
 
               <form onSubmit={handleUpdateProject} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-[var(--pm-text)] mb-1.5">
                     Project Title *
                   </label>
                   <input
@@ -868,31 +857,31 @@ export default function DashboardPage() {
                     required
                     value={editTitle}
                     onChange={(e) => setEditTitle(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
+                    className="pm-input w-full px-3.5 py-2 text-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-[var(--pm-text)] mb-1.5">
                     Technology Stack
                   </label>
                   <input
                     type="text"
                     value={editTechStack}
                     onChange={(e) => setEditTechStack(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
+                    className="pm-input w-full px-3.5 py-2 text-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-[var(--pm-text)] mb-1.5">
                     Description
                   </label>
                   <textarea
                     rows={3}
                     value={editDesc}
                     onChange={(e) => setEditDesc(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
+                    className="pm-input w-full px-3.5 py-2 text-sm"
                   />
                 </div>
 
@@ -900,14 +889,14 @@ export default function DashboardPage() {
                   <button
                     type="button"
                     onClick={() => setEditingProject(null)}
-                    className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    className="pm-btn-secondary px-4 py-2 text-xs font-semibold cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={updating}
-                    className="px-5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500 disabled:opacity-50"
+                    className="pm-btn-primary px-5 py-2 text-xs font-semibold disabled:opacity-50 cursor-pointer"
                   >
                     {updating ? 'Saving...' : 'Save Changes'}
                   </button>
@@ -919,17 +908,17 @@ export default function DashboardPage() {
 
         {/* Delete Confirmation Modal */}
         {projectToDelete && (
-          <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 dark:border-slate-800 space-y-4">
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">Delete Project</h3>
-              <p className="text-sm text-slate-600 dark:text-slate-400">
-                Are you sure you want to delete &ldquo;{projectToDelete.title}&rdquo;? All uploaded documents and AI chats will be deleted.
+          <div className="fixed inset-0 z-50 bg-[#303B35]/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+            <div className="pm-card max-w-sm w-full p-6 space-y-4 shadow-xl">
+              <h3 className="font-heading text-lg font-bold text-[var(--pm-text)]">Delete Project</h3>
+              <p className="text-sm text-[var(--pm-text-muted)] leading-relaxed">
+                Are you sure you want to delete &ldquo;{projectToDelete.title}&rdquo;? All uploaded documents and AI chats will be removed.
               </p>
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setProjectToDelete(null)}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  className="pm-btn-secondary px-4 py-2 text-xs font-semibold cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -937,7 +926,7 @@ export default function DashboardPage() {
                   type="button"
                   disabled={deleting}
                   onClick={handleDeleteProject}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-500 disabled:opacity-50"
+                  className="rounded-xl px-4 py-2 text-xs font-semibold bg-[#8B3A3A] text-[#FAF9F6] hover:bg-[#752E2E] disabled:opacity-50 cursor-pointer transition-colors"
                 >
                   {deleting ? 'Deleting...' : 'Delete'}
                 </button>

@@ -70,7 +70,6 @@ export default function ProjectDetailPage() {
     if (showLoading) setLoading(true)
     setError('')
     try {
-      // 1. Try FastAPI backend first
       const res = await apiClient.get(`/api/projects/${projectId}`, {
         headers: { Authorization: `Bearer ${token}` },
       })
@@ -79,7 +78,6 @@ export default function ProjectDetailPage() {
       setEditDesc(res.data.description || '')
       setEditTechStack(res.data.tech_stack || '')
     } catch (err) {
-      // 2. If backend is offline or 503 unconfigured, fallback directly to Supabase cloud
       if ((!err.response || err.response?.status === 503) && supabase && user?.id) {
         try {
           const { data: projData, error: projErr } = await supabase
@@ -213,7 +211,6 @@ export default function ProjectDetailPage() {
     } catch (err) {
       if ((!err.response || err.response?.status === 503) && supabase && user?.id) {
         try {
-          // Remove docs from storage
           const { data: docs } = await supabase
             .from('documents')
             .select('storage_path')
@@ -292,7 +289,6 @@ export default function ProjectDetailPage() {
     formData.append('file', selectedFile)
 
     try {
-      // 1. Try FastAPI backend (which runs text extraction)
       const res = await apiClient.post(
         `/api/projects/${projectId}/documents/upload`,
         formData,
@@ -313,7 +309,6 @@ export default function ProjectDetailPage() {
 
       fetchProjectDetails()
     } catch (err) {
-      // 2. Fallback to direct Supabase storage upload if backend is offline
       if (!err.response && supabase && user?.id) {
         try {
           const ext = '.' + selectedFile.name.split('.').pop().toLowerCase()
@@ -449,16 +444,16 @@ export default function ProjectDetailPage() {
     <AppLayout activeProjectId={projectId} activeProjectTitle={project?.title}>
       <div className="space-y-6">
         {loading ? (
-          <div className="rounded-2xl bg-white border border-slate-200 p-12 text-center">
-            <div className="h-8 w-8 mx-auto animate-spin rounded-full border-4 border-indigo-600 border-t-transparent" />
-            <p className="mt-3 text-sm text-slate-500">Loading project details...</p>
+          <div className="pm-card p-12 text-center">
+            <div className="h-8 w-8 mx-auto animate-spin rounded-full border-3 border-[var(--pm-primary)] border-t-transparent" />
+            <p className="mt-3 text-sm text-[var(--pm-text-muted)]">Loading project details...</p>
           </div>
         ) : error ? (
-          <div className="rounded-2xl bg-rose-50 border border-rose-200 p-6 text-center">
-            <p className="text-sm font-semibold text-rose-800">{error}</p>
+          <div className="rounded-2xl bg-[#FDF2F2] border border-[#EED5D5] p-6 text-center">
+            <p className="text-sm font-semibold text-[#8B3A3A]">{error}</p>
             <Link
               to="/dashboard"
-              className="mt-4 inline-block rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500"
+              className="pm-btn-primary mt-4 inline-block px-4 py-2 text-sm font-medium"
             >
               Return to Dashboard
             </Link>
@@ -466,26 +461,26 @@ export default function ProjectDetailPage() {
         ) : (
           <>
             {/* Project Overview Card */}
-            <section className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
+            <section className="pm-card p-6 sm:p-7">
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                <div className="space-y-2 max-w-2xl">
+                <div className="space-y-2.5 max-w-2xl">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-block text-xs font-semibold uppercase tracking-wider text-indigo-700 bg-indigo-50 border border-indigo-100 px-2.5 py-0.5 rounded-full">
+                    <span className="pm-lavender-pill inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
                       Academic Project
                     </span>
                     {project.tech_stack && (
-                      <span className="inline-block text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">
+                      <span className="inline-block text-xs font-medium text-[var(--pm-text)] bg-[var(--pm-sage)] border border-[var(--pm-sage-border)] px-2.5 py-0.5 rounded-full">
                         {project.tech_stack}
                       </span>
                     )}
                   </div>
-                  <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+                  <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[var(--pm-text)] tracking-tight">
                     {project.title}
                   </h1>
-                  <p className="text-sm text-slate-600 whitespace-pre-line leading-relaxed">
+                  <p className="text-sm text-[var(--pm-text-muted)] whitespace-pre-line leading-relaxed">
                     {project.description || 'No description provided.'}
                   </p>
-                  <p className="text-xs text-slate-400 pt-1">
+                  <p className="text-xs text-[var(--pm-text-muted)] pt-0.5">
                     Created on {new Date(project.created_at).toLocaleDateString()}
                   </p>
                 </div>
@@ -497,7 +492,7 @@ export default function ProjectDetailPage() {
                       setIsEditing(true)
                       setEditError('')
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                    className="pm-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold cursor-pointer"
                   >
                     <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
@@ -508,7 +503,7 @@ export default function ProjectDetailPage() {
                   <button
                     type="button"
                     onClick={() => setShowDeleteConfirm(true)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#EED5D5] bg-[var(--pm-card)] px-3 py-1.5 text-xs font-semibold text-[#8B3A3A] hover:bg-[#FDF2F2] transition-colors cursor-pointer"
                   >
                     <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <polyline points="3 6 5 6 21 6" />
@@ -520,48 +515,48 @@ export default function ProjectDetailPage() {
               </div>
             </section>
 
-            {/* Navigation Tabs (AI Mentor vs Documents vs AI Tools) */}
-            <div className="flex flex-wrap border-b border-slate-200 dark:border-slate-800 gap-1 sm:gap-2">
+            {/* Navigation Tabs */}
+            <div className="flex flex-wrap border-b border-[var(--pm-border)] gap-1 sm:gap-2">
               <button
                 type="button"
                 onClick={() => setActiveTab('chat')}
-                className={`pb-3 px-3.5 text-xs sm:text-sm font-semibold transition border-b-2 flex items-center gap-1.5 cursor-pointer ${
+                className={`pb-3 px-3.5 text-xs sm:text-sm font-semibold transition-colors border-b-2 flex items-center gap-1.5 cursor-pointer ${
                   activeTab === 'chat'
-                    ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
-                    : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
+                    ? 'border-[var(--pm-primary)] text-[var(--pm-text)]'
+                    : 'border-transparent text-[var(--pm-text-muted)] hover:text-[var(--pm-text)]'
                 }`}
               >
-                <svg className="w-4 h-4 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <svg className="w-4 h-4 text-[var(--pm-primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                 </svg>
                 AI Mentor
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                <span className="pm-lavender-pill text-[10px] font-semibold px-2 py-0.5 rounded-full">
                   RAG
                 </span>
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab('documents')}
-                className={`pb-3 px-3.5 text-xs sm:text-sm font-semibold transition border-b-2 flex items-center gap-1.5 cursor-pointer ${
+                className={`pb-3 px-3.5 text-xs sm:text-sm font-semibold transition-colors border-b-2 flex items-center gap-1.5 cursor-pointer ${
                   activeTab === 'documents'
-                    ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
-                    : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
+                    ? 'border-[var(--pm-primary)] text-[var(--pm-text)]'
+                    : 'border-transparent text-[var(--pm-text-muted)] hover:text-[var(--pm-text)]'
                 }`}
               >
-                <svg className="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                   <polyline points="14 2 14 8 20 8" />
                 </svg>
                 Documents
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--pm-sage)] text-[var(--pm-text)] border border-[var(--pm-sage-border)]">
                   {project.documents?.length || 0}
                 </span>
               </button>
               <Link
                 to={`/projects/${projectId}/analyzer`}
-                className="pb-3 px-3.5 text-xs sm:text-sm font-semibold transition border-b-2 border-transparent text-slate-500 hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-400 flex items-center gap-1.5"
+                className="pb-3 px-3.5 text-xs sm:text-sm font-semibold transition-colors border-b-2 border-transparent text-[var(--pm-text-muted)] hover:text-[var(--pm-text)] flex items-center gap-1.5"
               >
-                <svg className="w-4 h-4 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M9 11l3 3L22 4" />
                   <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
                 </svg>
@@ -569,9 +564,9 @@ export default function ProjectDetailPage() {
               </Link>
               <Link
                 to={`/projects/${projectId}/summarizer`}
-                className="pb-3 px-3.5 text-xs sm:text-sm font-semibold transition border-b-2 border-transparent text-slate-500 hover:text-amber-600 dark:text-slate-400 dark:hover:text-amber-400 flex items-center gap-1.5"
+                className="pb-3 px-3.5 text-xs sm:text-sm font-semibold transition-colors border-b-2 border-transparent text-[var(--pm-text-muted)] hover:text-[var(--pm-text)] flex items-center gap-1.5"
               >
-                <svg className="w-4 h-4 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                   <polyline points="14 2 14 8 20 8" />
                 </svg>
@@ -579,9 +574,9 @@ export default function ProjectDetailPage() {
               </Link>
               <Link
                 to={`/projects/${projectId}/viva`}
-                className="pb-3 px-3.5 text-xs sm:text-sm font-semibold transition border-b-2 border-transparent text-slate-500 hover:text-purple-600 dark:text-slate-400 dark:hover:text-purple-400 flex items-center gap-1.5"
+                className="pb-3 px-3.5 text-xs sm:text-sm font-semibold transition-colors border-b-2 border-transparent text-[var(--pm-text-muted)] hover:text-[var(--pm-text)] flex items-center gap-1.5"
               >
-                <svg className="w-4 h-4 text-purple-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
                   <path d="M6 12v5c3 3 9 3 12 0v-5" />
                 </svg>
@@ -589,9 +584,9 @@ export default function ProjectDetailPage() {
               </Link>
               <Link
                 to={`/projects/${projectId}/github-analyzer`}
-                className="pb-3 px-3.5 text-xs sm:text-sm font-semibold transition border-b-2 border-transparent text-slate-500 hover:text-sky-600 dark:text-slate-400 dark:hover:text-sky-400 flex items-center gap-1.5"
+                className="pb-3 px-3.5 text-xs sm:text-sm font-semibold transition-colors border-b-2 border-transparent text-[var(--pm-text-muted)] hover:text-[var(--pm-text)] flex items-center gap-1.5"
               >
-                <svg className="w-4 h-4 text-sky-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <polyline points="16 18 22 12 16 6" />
                   <polyline points="8 6 2 12 8 18" />
                 </svg>
@@ -613,174 +608,176 @@ export default function ProjectDetailPage() {
             {/* Tab 2: Document Management Grid */}
             {activeTab === 'documents' && (
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              {/* Upload Document Box (Left 1 col) */}
-              <section className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm lg:col-span-1 space-y-4">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-base font-semibold text-slate-900">
-                    Upload Document
-                  </h2>
-                  <span className="text-xs text-slate-500">Max 10 MB</span>
-                </div>
-                <p className="text-xs text-slate-500">
-                  Upload project report, IEEE paper, synopsis or notes (.pdf, .docx, .txt). Text will be extracted automatically.
-                </p>
-
-                {uploadError && (
-                  <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
-                    {uploadError}
+                {/* Upload Document Box */}
+                <section className="pm-card p-6 lg:col-span-1 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-heading text-base font-bold text-[var(--pm-text)]">
+                      Upload Document
+                    </h2>
+                    <span className="text-xs text-[var(--pm-text-muted)]">Max 10 MB</span>
                   </div>
-                )}
+                  <p className="text-xs text-[var(--pm-text-muted)] leading-relaxed">
+                    Upload project report, IEEE paper, synopsis, or notes (.pdf, .docx, .txt). Text is extracted automatically for RAG.
+                  </p>
 
-                {uploadSuccess && (
-                  <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-700">
-                    {uploadSuccess}
-                  </div>
-                )}
-
-                <form onSubmit={handleUpload} className="space-y-4">
-                  <div className="border-2 border-dashed border-slate-200 rounded-xl p-4 text-center hover:border-indigo-400 transition cursor-pointer">
-                    <input
-                      id="doc-file-input"
-                      type="file"
-                      accept=".pdf,.docx,.txt"
-                      onChange={handleFileSelection}
-                      disabled={uploading}
-                      className="hidden"
-                    />
-                    <label
-                      htmlFor="doc-file-input"
-                      className="cursor-pointer block space-y-1.5"
-                    >
-                      <svg className="w-8 h-8 mx-auto text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                        <polyline points="17 8 12 3 7 8" />
-                        <line x1="12" y1="3" x2="12" y2="15" />
-                      </svg>
-                      <span className="text-xs font-semibold text-indigo-600 hover:text-indigo-500 block">
-                        {selectedFile ? 'Change selected file' : 'Choose a file or click to browse'}
-                      </span>
-                      <span className="text-[11px] text-slate-400 block">
-                        PDF, Word (.docx), or Text (.txt)
-                      </span>
-                    </label>
-                  </div>
-
-                  {selectedFile && (
-                    <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-center justify-between text-xs">
-                      <div className="truncate mr-2">
-                        <p className="font-medium text-slate-800 truncate">{selectedFile.name}</p>
-                        <p className="text-slate-400">{(selectedFile.size / 1024).toFixed(1)} KB</p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedFile(null)}
-                        className="text-slate-400 hover:text-slate-600 cursor-pointer"
-                      >
-                        ✕
-                      </button>
+                  {uploadError && (
+                    <div className="rounded-xl border border-[#EED5D5] bg-[#FDF2F2] p-3 text-xs text-[#8B3A3A]">
+                      {uploadError}
                     </div>
                   )}
 
-                  <button
-                    type="submit"
-                    disabled={!selectedFile || uploading}
-                    className="w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-500 disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
-                  >
-                    {uploading && (
-                      <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                    )}
-                    {uploading ? 'Extracting text & uploading...' : 'Upload & Process Document'}
-                  </button>
-                </form>
-              </section>
+                  {uploadSuccess && (
+                    <div className="rounded-xl border border-[var(--pm-sage-border)] bg-[var(--pm-sage)] p-3 text-xs text-[var(--pm-text)]">
+                      {uploadSuccess}
+                    </div>
+                  )}
 
-              {/* Uploaded Documents List (Right 2 cols) */}
-              <section className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm lg:col-span-2 space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <h2 className="text-base font-semibold text-slate-900">
-                    Project Documents ({project.documents?.length || 0})
-                  </h2>
-                  <span className="text-xs text-slate-500">Private &amp; RLS Protected</span>
-                </div>
-
-                {!project.documents || project.documents.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center space-y-2">
-                    <svg className="w-10 h-10 mx-auto text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                      <polyline points="14 2 14 8 20 8" />
-                      <line x1="16" y1="13" x2="8" y2="13" />
-                      <line x1="16" y1="17" x2="8" y2="17" />
-                      <polyline points="10 9 9 9 8 9" />
-                    </svg>
-                    <p className="text-sm font-medium text-slate-700">No documents uploaded yet</p>
-                    <p className="text-xs text-slate-500">
-                      Upload your project synopsis, architecture notes, or research papers using the upload form.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="divide-y divide-slate-100">
-                    {project.documents.map((doc) => (
-                      <div
-                        key={doc.id}
-                        className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/60 p-2 rounded-xl transition"
+                  <form onSubmit={handleUpload} className="space-y-4">
+                    <div className="border-2 border-dashed border-[var(--pm-sage-border)] bg-[var(--pm-bg)] rounded-xl p-5 text-center hover:border-[var(--pm-primary)] transition-colors cursor-pointer">
+                      <input
+                        id="doc-file-input"
+                        type="file"
+                        accept=".pdf,.docx,.txt"
+                        onChange={handleFileSelection}
+                        disabled={uploading}
+                        className="hidden"
+                      />
+                      <label
+                        htmlFor="doc-file-input"
+                        className="cursor-pointer block space-y-2"
                       >
-                        <div className="flex items-start gap-3 min-w-0">
-                          <span
-                            className={`px-2 py-1 text-[11px] font-bold rounded-lg ${
-                              doc.file_type === 'PDF'
-                                ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                                : doc.file_type === 'DOCX'
-                                  ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                                  : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                            }`}
-                          >
-                            {doc.file_type}
-                          </span>
-                          <div className="min-w-0">
-                            <p className="text-sm font-medium text-slate-900 truncate">
-                              {doc.filename}
-                            </p>
-                            <p className="text-xs text-slate-400">
-                              Uploaded {new Date(doc.created_at).toLocaleDateString()} •{' '}
-                              <span className="text-emerald-700 font-medium">Text Extracted</span>
-                            </p>
+                        <div className="w-10 h-10 mx-auto rounded-xl bg-[var(--pm-sage)] border border-[var(--pm-sage-border)] text-[var(--pm-primary)] flex items-center justify-center">
+                          <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="17 8 12 3 7 8" />
+                            <line x1="12" y1="3" x2="12" y2="15" />
+                          </svg>
+                        </div>
+                        <span className="text-xs font-semibold text-[var(--pm-primary)] block">
+                          {selectedFile ? 'Change selected file' : 'Choose a file or click to browse'}
+                        </span>
+                        <span className="text-[11px] text-[var(--pm-text-muted)] block">
+                          PDF, Word (.docx), or Text (.txt)
+                        </span>
+                      </label>
+                    </div>
+
+                    {selectedFile && (
+                      <div className="rounded-xl bg-[var(--pm-sage)]/55 border border-[var(--pm-sage-border)] p-3 flex items-center justify-between text-xs">
+                        <div className="truncate mr-2">
+                          <p className="font-medium text-[var(--pm-text)] truncate">{selectedFile.name}</p>
+                          <p className="text-[var(--pm-text-muted)]">{(selectedFile.size / 1024).toFixed(1)} KB</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedFile(null)}
+                          className="text-[var(--pm-text-muted)] hover:text-[var(--pm-text)] cursor-pointer"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    )}
+
+                    <button
+                      type="submit"
+                      disabled={!selectedFile || uploading}
+                      className="pm-btn-primary w-full px-4 py-2.5 text-xs font-semibold disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
+                    >
+                      {uploading && (
+                        <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#FAF9F6] border-t-transparent" />
+                      )}
+                      {uploading ? 'Extracting text & uploading...' : 'Upload & Process Document'}
+                    </button>
+                  </form>
+                </section>
+
+                {/* Uploaded Documents List */}
+                <section className="pm-card p-6 lg:col-span-2 space-y-4">
+                  <div className="flex items-center justify-between border-b border-[var(--pm-border)] pb-3">
+                    <h2 className="font-heading text-base font-bold text-[var(--pm-text)]">
+                      Project Documents ({project.documents?.length || 0})
+                    </h2>
+                    <span className="text-xs text-[var(--pm-text-muted)]">Private &amp; RLS Protected</span>
+                  </div>
+
+                  {!project.documents || project.documents.length === 0 ? (
+                    <div className="rounded-xl border border-dashed border-[var(--pm-border)] bg-[var(--pm-bg)] p-8 text-center space-y-2">
+                      <svg className="w-10 h-10 mx-auto text-[var(--pm-text-muted)]/60" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                        <line x1="16" y1="13" x2="8" y2="13" />
+                        <line x1="16" y1="17" x2="8" y2="17" />
+                        <polyline points="10 9 9 9 8 9" />
+                      </svg>
+                      <p className="text-sm font-semibold text-[var(--pm-text)]">No documents uploaded yet</p>
+                      <p className="text-xs text-[var(--pm-text-muted)]">
+                        Upload your project synopsis, architecture notes, or research papers using the upload panel.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-[var(--pm-border)]">
+                      {project.documents.map((doc) => (
+                        <div
+                          key={doc.id}
+                          className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[var(--pm-bg)] px-2.5 rounded-xl transition-colors"
+                        >
+                          <div className="flex items-start gap-3 min-w-0">
+                            <span
+                              className={`px-2 py-1 text-[11px] font-bold rounded-lg border ${
+                                doc.file_type === 'PDF'
+                                  ? 'bg-[#FDF2F2] text-[#8B3A3A] border-[#EED5D5]'
+                                  : doc.file_type === 'DOCX'
+                                    ? 'pm-lavender-pill'
+                                    : 'bg-[var(--pm-sage)] text-[var(--pm-primary)] border-[var(--pm-sage-border)]'
+                              }`}
+                            >
+                              {doc.file_type}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="text-sm font-medium text-[var(--pm-text)] truncate">
+                                {doc.filename}
+                              </p>
+                              <p className="text-xs text-[var(--pm-text-muted)]">
+                                Uploaded {new Date(doc.created_at).toLocaleDateString()} &bull;{' '}
+                                <span className="text-[var(--pm-primary)] font-medium">Text Extracted</span>
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2 self-end sm:self-center">
+                            <button
+                              type="button"
+                              onClick={() => handleDownload(doc.id, doc.filename)}
+                              disabled={downloadingDocId === doc.id}
+                              className="pm-btn-secondary inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                            >
+                              <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7 10 12 15 17 10" />
+                                <line x1="12" y1="15" x2="12" y2="3" />
+                              </svg>
+                              {downloadingDocId === doc.id ? 'Signing...' : 'Download'}
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteDocument(doc.id)}
+                              disabled={deletingDocId === doc.id}
+                              className="inline-flex items-center gap-1 rounded-xl border border-[#EED5D5] bg-[var(--pm-card)] px-2.5 py-1.5 text-xs font-semibold text-[#8B3A3A] hover:bg-[#FDF2F2] disabled:opacity-50 cursor-pointer transition-colors"
+                            >
+                              <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                <polyline points="3 6 5 6 21 6" />
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+                              </svg>
+                              {deletingDocId === doc.id ? 'Deleting...' : 'Delete'}
+                            </button>
                           </div>
                         </div>
-
-                        <div className="flex items-center gap-2 self-end sm:self-center">
-                          <button
-                            type="button"
-                            onClick={() => handleDownload(doc.id, doc.filename)}
-                            disabled={downloadingDocId === doc.id}
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50 cursor-pointer"
-                          >
-                            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                              <polyline points="7 10 12 15 17 10" />
-                              <line x1="12" y1="15" x2="12" y2="3" />
-                            </svg>
-                            {downloadingDocId === doc.id ? 'Signing...' : 'Download'}
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteDocument(doc.id)}
-                            disabled={deletingDocId === doc.id}
-                            className="inline-flex items-center gap-1 rounded-lg border border-rose-100 bg-white px-2.5 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-50 cursor-pointer"
-                          >
-                            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                              <polyline points="3 6 5 6 21 6" />
-                              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
-                            </svg>
-                            {deletingDocId === doc.id ? 'Deleting...' : 'Delete'}
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </section>
-            </div>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              </div>
             )}
           </>
         )}
@@ -788,30 +785,30 @@ export default function ProjectDetailPage() {
 
       {/* Edit Project Modal */}
       {isEditing && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
-            <h3 className="text-lg font-bold text-slate-900">Edit Project</h3>
+        <div className="fixed inset-0 z-50 bg-[#303B35]/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+          <div className="pm-card max-w-md w-full p-6 shadow-xl space-y-4">
+            <h3 className="font-heading text-lg font-bold text-[var(--pm-text)]">Edit Project</h3>
             {editError && (
-              <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+              <div className="rounded-xl border border-[#EED5D5] bg-[#FDF2F2] p-3 text-xs text-[#8B3A3A]">
                 {editError}
               </div>
             )}
             <form onSubmit={handleUpdateProject} className="space-y-3.5">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-[var(--pm-text)] mb-1.5">
                   Title *
                 </label>
                 <input
                   type="text"
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="pm-input w-full px-3.5 py-2 text-sm"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-[var(--pm-text)] mb-1.5">
                   Tech Stack (Optional)
                 </label>
                 <input
@@ -819,19 +816,19 @@ export default function ProjectDetailPage() {
                   value={editTechStack}
                   onChange={(e) => setEditTechStack(e.target.value)}
                   placeholder="e.g. React, Python, Supabase"
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="pm-input w-full px-3.5 py-2 text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-[var(--pm-text)] mb-1.5">
                   Description
                 </label>
                 <textarea
                   rows={3}
                   value={editDesc}
                   onChange={(e) => setEditDesc(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="pm-input w-full px-3.5 py-2 text-sm"
                 />
               </div>
 
@@ -840,14 +837,14 @@ export default function ProjectDetailPage() {
                   type="button"
                   onClick={() => setIsEditing(false)}
                   disabled={updatingProject}
-                  className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  className="pm-btn-secondary px-4 py-2 text-xs font-semibold cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={updatingProject}
-                  className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 cursor-pointer"
+                  className="pm-btn-primary px-4 py-2 text-xs font-semibold cursor-pointer"
                 >
                   {updatingProject ? 'Saving...' : 'Save Changes'}
                 </button>
@@ -859,18 +856,18 @@ export default function ProjectDetailPage() {
 
       {/* Delete Project Confirmation Modal */}
       {showDeleteConfirm && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 space-y-4">
-            <h3 className="text-lg font-bold text-slate-900">Delete Project?</h3>
-            <p className="text-sm text-slate-600">
-              Are you sure you want to delete <strong>{project?.title}</strong>? All uploaded documents and files in storage will also be deleted permanently.
+        <div className="fixed inset-0 z-50 bg-[#303B35]/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+          <div className="pm-card max-w-sm w-full p-6 shadow-xl space-y-4">
+            <h3 className="font-heading text-lg font-bold text-[var(--pm-text)]">Delete Project?</h3>
+            <p className="text-sm text-[var(--pm-text-muted)] leading-relaxed">
+              Are you sure you want to delete <strong className="text-[var(--pm-text)]">{project?.title}</strong>? All uploaded documents and files in storage will also be deleted permanently.
             </p>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setShowDeleteConfirm(false)}
                 disabled={deletingProject}
-                className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                className="pm-btn-secondary px-4 py-2 text-xs font-semibold cursor-pointer"
               >
                 Cancel
               </button>
@@ -878,7 +875,7 @@ export default function ProjectDetailPage() {
                 type="button"
                 onClick={handleDeleteProject}
                 disabled={deletingProject}
-                className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-500 cursor-pointer"
+                className="rounded-xl bg-[#8B3A3A] px-4 py-2 text-xs font-semibold text-[#FAF9F6] hover:bg-[#752E2E] cursor-pointer transition-colors"
               >
                 {deletingProject ? 'Deleting...' : 'Yes, Delete Project'}
               </button>

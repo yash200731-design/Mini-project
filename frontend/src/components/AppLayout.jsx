@@ -14,11 +14,11 @@ export default function AppLayout({ children, activeProjectId = null, activeProj
       name: 'Dashboard',
       path: '/dashboard',
       icon: (
-        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="3" y="3" width="7" height="7" rx="1" />
-          <rect x="14" y="3" width="7" height="7" rx="1" />
-          <rect x="14" y="14" width="7" height="7" rx="1" />
-          <rect x="3" y="14" width="7" height="7" rx="1" />
+        <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          <rect x="3" y="14" width="7" height="7" rx="1.5" />
         </svg>
       ),
     },
@@ -26,7 +26,7 @@ export default function AppLayout({ children, activeProjectId = null, activeProj
       name: 'My Projects',
       path: '/projects',
       icon: (
-        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
         </svg>
       ),
@@ -36,7 +36,7 @@ export default function AppLayout({ children, activeProjectId = null, activeProj
       path: activeProjectId ? `/projects/${activeProjectId}` : '/chat',
       badge: 'RAG',
       icon: (
-        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
           <path d="M12 7v2" />
           <path d="M12 11h.01" />
@@ -48,7 +48,7 @@ export default function AppLayout({ children, activeProjectId = null, activeProj
       path: activeProjectId ? `/projects/${activeProjectId}/analyzer` : '/analyzer',
       badge: 'SRS',
       icon: (
-        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <path d="M9 11l3 3L22 4" />
           <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
         </svg>
@@ -59,7 +59,7 @@ export default function AppLayout({ children, activeProjectId = null, activeProj
       path: activeProjectId ? `/projects/${activeProjectId}/summarizer` : '/summarizer',
       badge: 'AI',
       icon: (
-        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
           <polyline points="14 2 14 8 20 8" />
           <line x1="16" y1="13" x2="8" y2="13" />
@@ -73,7 +73,7 @@ export default function AppLayout({ children, activeProjectId = null, activeProj
       path: activeProjectId ? `/projects/${activeProjectId}/viva` : '/viva',
       badge: 'Prep',
       icon: (
-        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
           <path d="M6 12v5c3 3 9 3 12 0v-5" />
         </svg>
@@ -84,17 +84,17 @@ export default function AppLayout({ children, activeProjectId = null, activeProj
       path: activeProjectId ? `/projects/${activeProjectId}/github-analyzer` : '/github-analyzer',
       badge: 'Repo',
       icon: (
-        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <polyline points="16 18 22 12 16 6" />
           <polyline points="8 6 2 12 8 18" />
         </svg>
       ),
     },
     {
-      name: 'Profile',
+      name: 'Profile & Settings',
       path: '/profile',
       icon: (
-        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
           <circle cx="12" cy="7" r="4" />
         </svg>
@@ -108,31 +108,61 @@ export default function AppLayout({ children, activeProjectId = null, activeProj
     return location.pathname.startsWith(path) || location.pathname === path
   }
 
+  const displayName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Student'
+  const initials = displayName
+    .split(' ')
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase()
+
   return (
-    <div className={`min-h-screen ${isDark ? 'dark bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'} flex flex-col md:flex-row transition-colors duration-150`}>
+    <div className="min-h-screen bg-[var(--pm-bg)] text-[var(--pm-text)] flex flex-col md:flex-row transition-colors duration-200">
       {/* Mobile Top Header */}
-      <div className="md:hidden flex items-center justify-between px-4 py-3 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+      <header className="md:hidden flex items-center justify-between px-4 py-3 bg-[var(--pm-sage)] border-b border-[var(--pm-sage-border)] sticky top-0 z-40">
         <Link to="/dashboard" className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white font-black text-sm shadow-sm">
+          <div className="w-8 h-8 rounded-xl bg-[var(--pm-primary)] flex items-center justify-center text-[#FAF9F6] font-heading font-bold text-xs tracking-tight">
             PM
           </div>
-          <span className="font-bold text-base text-slate-900 dark:text-white">ProjectMentor AI</span>
+          <span className="font-heading font-bold text-base text-[var(--pm-text)]">
+            ProjectMentor AI
+          </span>
         </Link>
-        <div className="flex items-center gap-2">
+
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={toggleTheme}
-            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
-            title="Toggle theme"
+            className="p-2 rounded-xl text-[var(--pm-text)] hover:bg-[var(--pm-sage-hover)] transition-colors cursor-pointer"
+            title={isDark ? 'Switch to Warm Ivory theme' : 'Switch to Dark theme'}
+            aria-label="Toggle theme"
           >
-            {isDark ? '☀️' : '🌙'}
+            {isDark ? (
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="12" cy="12" r="5" />
+                <line x1="12" y1="1" x2="12" y2="3" />
+                <line x1="12" y1="21" x2="12" y2="23" />
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                <line x1="1" y1="12" x2="3" y2="12" />
+                <line x1="21" y1="12" x2="23" y2="12" />
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+              </svg>
+            ) : (
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+            )}
           </button>
+
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+            aria-label="Toggle navigation menu"
+            className="p-2 rounded-xl text-[var(--pm-text)] hover:bg-[var(--pm-sage-hover)] transition-colors cursor-pointer"
           >
-            <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               {mobileMenuOpen ? (
                 <path d="M18 6L6 18M6 6l12 12" />
               ) : (
@@ -141,44 +171,48 @@ export default function AppLayout({ children, activeProjectId = null, activeProj
             </svg>
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* Sidebar Navigation */}
+      {/* Soft Sage Sidebar Navigation (20% Surface) */}
       <aside
         className={`${
-          mobileMenuOpen ? 'block' : 'hidden'
-        } md:block w-full md:w-64 shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between p-4 z-40`}
+          mobileMenuOpen ? 'flex' : 'hidden'
+        } md:flex md:sticky md:top-0 md:h-screen w-full md:w-68 shrink-0 bg-[var(--pm-sage)] border-b md:border-b-0 md:border-r border-[var(--pm-sage-border)] flex-col justify-between p-4 sm:p-5 z-30 overflow-y-auto`}
       >
         <div className="space-y-6">
-          {/* Logo Brand */}
-          <Link to="/dashboard" className="hidden md:flex items-center gap-3 px-2 py-1.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white font-black text-base shadow-md shadow-indigo-500/20">
+          {/* Brand Logo */}
+          <Link to="/dashboard" className="hidden md:flex items-center gap-3 px-1.5 py-1">
+            <div className="w-9 h-9 rounded-xl bg-[var(--pm-primary)] flex items-center justify-center text-[#FAF9F6] font-heading font-bold text-sm tracking-tight">
               PM
             </div>
             <div>
-              <div className="font-bold text-slate-900 dark:text-white text-base leading-none">
+              <div className="font-heading font-bold text-[var(--pm-text)] text-base leading-tight">
                 ProjectMentor
               </div>
-              <div className="text-[10px] uppercase tracking-wider font-semibold text-indigo-600 dark:text-indigo-400 mt-0.5">
+              <div className="text-[11px] font-medium text-[var(--pm-text-muted)] mt-0.5 flex items-center gap-1.5">
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-[var(--pm-lavender)]" />
                 Academic AI Suite
               </div>
             </div>
           </Link>
 
-          {/* Active Project Banner (if inside a project context) */}
+          {/* Active Project Context Pill */}
           {activeProjectTitle && (
-            <div className="rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-100 dark:border-indigo-900/50 p-3 text-xs">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 block">
-                Active Project
-              </span>
-              <p className="font-semibold text-slate-800 dark:text-slate-200 truncate mt-0.5">
+            <div className="rounded-xl bg-[var(--pm-card)] border border-[var(--pm-sage-border)] p-3.5 shadow-2xs">
+              <div className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-[var(--pm-lavender)] shrink-0" />
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--pm-text-muted)]">
+                  Active Workspace
+                </span>
+              </div>
+              <p className="font-heading font-semibold text-xs text-[var(--pm-text)] truncate mt-1">
                 {activeProjectTitle}
               </p>
             </div>
           )}
 
           {/* Navigation Links */}
-          <nav className="space-y-1">
+          <nav className="space-y-1" aria-label="Primary navigation">
             {navItems.map((item) => {
               const active = isCurrentPath(item.path)
               return (
@@ -186,24 +220,24 @@ export default function AppLayout({ children, activeProjectId = null, activeProj
                   key={item.name}
                   to={item.path}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition ${
+                  className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-medium transition-all duration-150 ${
                     active
-                      ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/30'
-                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200'
+                      ? 'bg-[var(--pm-primary)] text-[#FAF9F6] shadow-xs'
+                      : 'text-[var(--pm-text)] hover:bg-[var(--pm-sage-hover)]'
                   }`}
                 >
-                  <div className="flex items-center gap-3">
-                    <span className={active ? 'text-white' : 'text-slate-400 dark:text-slate-500'}>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className={active ? 'text-[#FAF9F6]' : 'text-[var(--pm-text-muted)]'}>
                       {item.icon}
                     </span>
-                    <span>{item.name}</span>
+                    <span className="truncate">{item.name}</span>
                   </div>
                   {item.badge && (
                     <span
-                      className={`text-[9px] font-black px-1.5 py-0.5 rounded-md uppercase tracking-wider ${
+                      className={`text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wide shrink-0 ${
                         active
-                          ? 'bg-white/20 text-white'
-                          : 'bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300'
+                          ? 'bg-[#B8A7C9]/30 text-[#FAF9F6] border border-[#B8A7C9]/45'
+                          : 'bg-[var(--pm-lavender-soft)] text-[var(--pm-lavender-ink)] border border-[var(--pm-lavender-border)]'
                       }`}
                     >
                       {item.badge}
@@ -215,35 +249,41 @@ export default function AppLayout({ children, activeProjectId = null, activeProj
           </nav>
         </div>
 
-        {/* Footer info & Logout */}
-        <div className="pt-6 border-t border-slate-100 dark:border-slate-800 space-y-3">
-          {/* Theme Mode Toggle (Desktop) */}
-          <div className="hidden md:flex items-center justify-between px-2 text-xs text-slate-500 dark:text-slate-400">
-            <span>Theme Mode</span>
+        {/* Footer Info & Logout */}
+        <div className="pt-5 mt-6 border-t border-[var(--pm-sage-border)] space-y-3">
+          {/* Appearance Toggle (Desktop) */}
+          <div className="hidden md:flex items-center justify-between px-1.5 text-xs text-[var(--pm-text-muted)]">
+            <span>Appearance</span>
             <button
               type="button"
               onClick={toggleTheme}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px] font-medium cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--pm-card)] border border-[var(--pm-sage-border)] text-[var(--pm-text)] hover:bg-[var(--pm-bg)] text-[11px] font-medium transition-colors cursor-pointer"
             >
-              {isDark ? '☀️ Light' : '🌙 Dark'}
+              {isDark ? 'Ivory Mode' : 'Dark Mode'}
             </button>
           </div>
 
-          {/* User Profile Info */}
-          <div className="flex items-center justify-between gap-2 px-2 py-1">
-            <div className="min-w-0">
-              <p className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">
-                {user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Student'}
-              </p>
-              <p className="text-[10px] text-slate-400 truncate">{user?.email}</p>
+          {/* User Profile Card */}
+          <div className="flex items-center justify-between gap-2.5 rounded-xl bg-[var(--pm-card)] border border-[var(--pm-sage-border)] p-2.5">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-lg bg-[var(--pm-lavender-soft)] border border-[var(--pm-lavender-border)] text-[var(--pm-lavender-ink)] flex items-center justify-center text-xs font-heading font-bold shrink-0">
+                {initials}
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-[var(--pm-text)] truncate">
+                  {displayName}
+                </p>
+                <p className="text-[11px] text-[var(--pm-text-muted)] truncate">{user?.email}</p>
+              </div>
             </div>
             <button
               type="button"
               onClick={logout}
               title="Sign Out"
-              className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition cursor-pointer"
+              aria-label="Sign Out"
+              className="p-1.5 rounded-lg text-[var(--pm-text-muted)] hover:text-[#8B3A3A] hover:bg-[#FDF2F2] transition-colors cursor-pointer shrink-0"
             >
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
                 <polyline points="16 17 21 12 16 7" />
                 <line x1="21" y1="12" x2="9" y2="12" />
@@ -253,9 +293,11 @@ export default function AppLayout({ children, activeProjectId = null, activeProj
         </div>
       </aside>
 
-      {/* Main Content Area */}
-      <main className="flex-1 overflow-y-auto min-h-screen">
-        {children}
+      {/* Main Content Canvas (70% Warm Ivory) */}
+      <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-10 py-6 sm:py-8">
+        <div className="max-w-7xl mx-auto">
+          {children}
+        </div>
       </main>
     </div>
   )

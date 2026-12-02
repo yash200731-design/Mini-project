@@ -78,60 +78,60 @@ export default function ProfilePage() {
     <AppLayout>
       <div className="max-w-4xl mx-auto space-y-6">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            Academic Profile
+          <h1 className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-[var(--pm-text)]">
+            Academic Profile &amp; Settings
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-sm text-[var(--pm-text-muted)] mt-1">
             Manage your account identity, security, and project mentoring preferences.
           </p>
         </div>
 
         {/* Identity Card */}
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-6">
+        <div className="pm-card p-6 sm:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5">
-            <div className="w-20 h-20 rounded-2xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-violet-600 flex items-center justify-center text-white text-2xl font-black shadow-lg shadow-indigo-500/25 shrink-0">
+            <div className="w-20 h-20 rounded-2xl bg-[var(--pm-primary)] flex items-center justify-center text-[#FAF9F6] font-heading text-2xl font-bold shrink-0">
               {initials}
             </div>
 
             <div className="space-y-1 text-center sm:text-left flex-1 min-w-0">
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                <h2 className="text-xl font-bold text-slate-900 dark:text-white">{fullName}</h2>
-                <span className="text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                <h2 className="font-heading text-xl font-bold text-[var(--pm-text)]">{fullName}</h2>
+                <span className="text-[11px] font-semibold uppercase tracking-wider bg-[var(--pm-sage)] text-[var(--pm-primary)] px-2.5 py-0.5 rounded-full border border-[var(--pm-sage-border)]">
                   Active Scholar
                 </span>
               </div>
-              <p className="text-sm text-slate-500 dark:text-slate-400 truncate">{user?.email}</p>
-              <p className="text-xs text-slate-400 pt-1 font-mono">
+              <p className="text-sm text-[var(--pm-text-muted)] truncate">{user?.email}</p>
+              <p className="text-xs text-[var(--pm-text-muted)] pt-1 font-mono">
                 Student ID: {user?.id?.substring(0, 16)}...
               </p>
             </div>
           </div>
 
           {/* Academic Stats Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-100 dark:border-slate-800">
-            <div className="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-4 text-center space-y-1">
-              <div className="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-5 border-t border-[var(--pm-border)]">
+            <div className="rounded-xl bg-[var(--pm-sage)]/60 border border-[var(--pm-sage-border)] p-4 text-center space-y-1">
+              <div className="font-heading text-2xl font-bold text-[var(--pm-primary)]">
                 {loadingStats ? '...' : stats.total_projects}
               </div>
-              <div className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+              <div className="text-xs font-semibold text-[var(--pm-text)]">
                 Projects Created
               </div>
             </div>
 
-            <div className="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-4 text-center space-y-1">
-              <div className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
+            <div className="rounded-xl bg-[var(--pm-sage)]/60 border border-[var(--pm-sage-border)] p-4 text-center space-y-1">
+              <div className="font-heading text-2xl font-bold text-[var(--pm-primary)]">
                 {loadingStats ? '...' : stats.total_documents}
               </div>
-              <div className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+              <div className="text-xs font-semibold text-[var(--pm-text)]">
                 Documents Indexed
               </div>
             </div>
 
-            <div className="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-4 text-center space-y-1">
-              <div className="text-2xl font-extrabold text-purple-600 dark:text-purple-400">
+            <div className="rounded-xl bg-[var(--pm-lavender-soft)] border border-[var(--pm-lavender-border)] p-4 text-center space-y-1">
+              <div className="font-heading text-2xl font-bold text-[var(--pm-lavender-ink)]">
                 {loadingStats ? '...' : stats.total_messages}
               </div>
-              <div className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+              <div className="text-xs font-semibold text-[var(--pm-text)]">
                 AI Mentor Queries
               </div>
             </div>
@@ -139,38 +139,38 @@ export default function ProfilePage() {
         </div>
 
         {/* Preferences & Theme */}
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
-          <h3 className="text-base font-bold text-slate-900 dark:text-white">Interface Preferences</h3>
+        <div className="pm-card p-6 space-y-4">
+          <h3 className="font-heading text-base font-bold text-[var(--pm-text)]">Interface Preferences</h3>
 
-          <div className="flex items-center justify-between py-2 border-b border-slate-100 dark:border-slate-800">
+          <div className="flex items-center justify-between py-3 border-b border-[var(--pm-border)] gap-4">
             <div>
-              <div className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+              <div className="text-sm font-semibold text-[var(--pm-text)]">
                 Appearance Theme
               </div>
-              <div className="text-xs text-slate-500 dark:text-slate-400">
-                Switch between high-contrast Dark Mode and clean Light Mode.
+              <div className="text-xs text-[var(--pm-text-muted)]">
+                Switch between Warm Ivory (default) and Deep Forest Dark Mode.
               </div>
             </div>
             <button
               type="button"
               onClick={toggleTheme}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer"
+              className="pm-btn-secondary inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold cursor-pointer shrink-0"
             >
-              <span>{isDark ? '☀️ Light Mode' : '🌙 Dark Mode'}</span>
+              <span>{isDark ? 'Warm Ivory Mode' : 'Dark Mode'}</span>
             </button>
           </div>
 
-          <div className="flex items-center justify-between py-2">
+          <div className="flex items-center justify-between py-2 gap-4">
             <div>
-              <div className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+              <div className="text-sm font-semibold text-[var(--pm-text)]">
                 Authentication Security
               </div>
-              <div className="text-xs text-slate-500 dark:text-slate-400">
+              <div className="text-xs text-[var(--pm-text-muted)]">
                 Protected by Supabase JWT and Row-Level Security (RLS).
               </div>
             </div>
-            <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <span className="text-xs font-semibold text-[var(--pm-primary)] bg-[var(--pm-sage)] border border-[var(--pm-sage-border)] px-2.5 py-1 rounded-full flex items-center gap-1.5 shrink-0">
+              <span className="w-2 h-2 rounded-full bg-[var(--pm-primary)]" />
               Secure Session
             </span>
           </div>
@@ -180,14 +180,14 @@ export default function ProfilePage() {
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
           <Link
             to="/dashboard"
-            className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+            className="text-xs font-semibold text-[var(--pm-primary)] hover:underline underline-offset-4"
           >
-            ← Return to Dashboard
+            &larr; Return to Dashboard
           </Link>
           <button
             type="button"
             onClick={logout}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 px-4 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#FDF2F2] border border-[#EED5D5] px-4 py-2 text-xs font-semibold text-[#8B3A3A] hover:bg-[#F9E6E6] transition-colors cursor-pointer"
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />

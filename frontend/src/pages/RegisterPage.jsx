@@ -81,13 +81,13 @@ export default function RegisterPage() {
   return (
     <AuthLayout
       title="Create your student account"
-      subtitle="Start managing your academic projects with AI guidance."
+      subtitle="Start managing your academic projects with grounded AI guidance."
       footer={
         <>
           Already have an account?{' '}
           <Link
             to="/login"
-            className="font-semibold text-indigo-600 hover:text-indigo-500"
+            className="font-semibold text-[var(--pm-primary)] hover:underline underline-offset-4"
           >
             Sign in
           </Link>
@@ -98,7 +98,7 @@ export default function RegisterPage() {
         {errorMessage && (
           <div
             role="alert"
-            className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+            className="rounded-xl border border-[#EED5D5] bg-[#FDF2F2] px-4 py-3 text-sm text-[#8B3A3A]"
           >
             {errorMessage}
           </div>
@@ -107,7 +107,7 @@ export default function RegisterPage() {
         {successMessage && (
           <div
             role="status"
-            className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700"
+            className="rounded-xl border border-[var(--pm-sage-border)] bg-[var(--pm-sage)] px-4 py-3 text-sm text-[var(--pm-text)]"
           >
             {successMessage}
           </div>
@@ -116,7 +116,7 @@ export default function RegisterPage() {
         <div>
           <label
             htmlFor="full-name"
-            className="block text-sm font-medium text-slate-700 mb-1.5"
+            className="block text-xs font-semibold text-[var(--pm-text)] mb-1.5"
           >
             Full Name
           </label>
@@ -128,14 +128,14 @@ export default function RegisterPage() {
             placeholder="e.g. Aarav Sharma"
             autoComplete="name"
             disabled={submitting}
-            className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 disabled:bg-slate-50"
+            className="pm-input w-full px-3.5 py-2.5 text-sm disabled:opacity-60"
           />
         </div>
 
         <div>
           <label
             htmlFor="register-email"
-            className="block text-sm font-medium text-slate-700 mb-1.5"
+            className="block text-xs font-semibold text-[var(--pm-text)] mb-1.5"
           >
             Email Address
           </label>
@@ -147,7 +147,7 @@ export default function RegisterPage() {
             placeholder="you@college.edu"
             autoComplete="email"
             disabled={submitting}
-            className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 disabled:bg-slate-50"
+            className="pm-input w-full px-3.5 py-2.5 text-sm disabled:opacity-60"
           />
         </div>
 
@@ -174,10 +174,10 @@ export default function RegisterPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 disabled:opacity-60 cursor-pointer"
+          className="pm-btn-primary w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold disabled:opacity-60 cursor-pointer mt-2"
         >
           {submitting && (
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#FAF9F6] border-t-transparent" />
           )}
           {submitting ? 'Creating account...' : 'Create Account'}
         </button>

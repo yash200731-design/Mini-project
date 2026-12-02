@@ -81,36 +81,35 @@ export default function AIChatbotPage() {
     >
       <div className="space-y-4">
         {/* Header with Project Selector */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+        <div className="pm-card flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 sm:p-5">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-900 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
-              <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <div className="w-10 h-10 rounded-xl bg-[var(--pm-lavender-soft)] border border-[var(--pm-lavender-border)] flex items-center justify-center text-[var(--pm-lavender-ink)] shrink-0">
+              <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                 <path d="M12 7v2" />
                 <path d="M12 11h.01" />
               </svg>
             </div>
             <div>
-              <h1 className="text-lg font-bold text-slate-900 dark:text-white leading-tight">
+              <h1 className="font-heading text-lg font-bold text-[var(--pm-text)] leading-tight">
                 AI Project Mentor
               </h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[var(--pm-text-muted)]">
                 Context-aware academic guidance grounded in your uploaded documents.
               </p>
             </div>
           </div>
 
-          {/* Project Switcher Dropdown */}
           {projects.length > 0 && (
             <div className="flex items-center gap-2">
-              <label htmlFor="mentor-project-select" className="text-xs font-semibold text-slate-600 dark:text-slate-300 shrink-0">
+              <label htmlFor="mentor-project-select" className="text-xs font-semibold text-[var(--pm-text-muted)] shrink-0">
                 Active Project:
               </label>
               <select
                 id="mentor-project-select"
                 value={selectedProjectId}
                 onChange={handleProjectChange}
-                className="text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 py-1.5 px-3 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-indigo-500"
+                className="pm-input text-xs py-2 px-3 font-medium"
               >
                 {projects.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -124,42 +123,37 @@ export default function AIChatbotPage() {
 
         {/* Loading / Empty / Main Chatbot */}
         {loadingProjects ? (
-          <div className="flex flex-col items-center justify-center py-24 text-slate-400">
-            <svg className="animate-spin w-8 h-8 text-indigo-600 mb-3" viewBox="0 0 24 24" fill="none">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-            </svg>
+          <div className="flex flex-col items-center justify-center py-24 text-[var(--pm-text-muted)]">
+            <div className="h-8 w-8 animate-spin rounded-full border-3 border-[var(--pm-primary)] border-t-transparent mb-3" />
             <p className="text-sm">Connecting to academic mentor...</p>
           </div>
         ) : projects.length === 0 ? (
-          <div className="rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 p-12 text-center bg-white dark:bg-slate-900">
-            <div className="w-12 h-12 mx-auto rounded-xl bg-indigo-50 dark:bg-indigo-950/60 flex items-center justify-center text-indigo-600 dark:text-indigo-400 mb-3">
-              <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <div className="pm-card border-dashed p-12 text-center">
+            <div className="w-12 h-12 mx-auto rounded-xl bg-[var(--pm-sage)] border border-[var(--pm-sage-border)] flex items-center justify-center text-[var(--pm-primary)] mb-3">
+              <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
                 <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
               </svg>
             </div>
-            <h3 className="text-base font-bold text-slate-800 dark:text-slate-200">
+            <h3 className="font-heading text-base font-bold text-[var(--pm-text)]">
               No Projects Found
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">
+            <p className="text-xs text-[var(--pm-text-muted)] mt-1 max-w-sm mx-auto">
               Please create a project and upload your proposal or source materials first to chat with the context-aware mentor.
             </p>
             <Link
               to="/projects"
-              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-500"
+              className="pm-btn-primary mt-4 inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold"
             >
               Go to Projects
             </Link>
           </div>
         ) : selectedProjectId ? (
-          <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
-            <ProjectChatbot
-              projectId={selectedProjectId}
-              projectTitle={currentProject?.title}
-              token={token}
-              user={user}
-            />
-          </div>
+          <ProjectChatbot
+            projectId={selectedProjectId}
+            projectTitle={currentProject?.title}
+            token={token}
+            user={user}
+          />
         ) : null}
       </div>
     </AppLayout>

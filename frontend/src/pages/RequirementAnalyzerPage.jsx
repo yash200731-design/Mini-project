@@ -19,7 +19,6 @@ export default function RequirementAnalyzerPage() {
   const [copied, setCopied] = useState(false)
   const [activeTab, setActiveTab] = useState('overview')
 
-  // Load user's projects for project selector dropdown
   const loadProjects = useCallback(async () => {
     if (!token && !user) return
     setLoadingProjects(true)
@@ -59,7 +58,6 @@ export default function RequirementAnalyzerPage() {
     })
   }, [loadProjects])
 
-  // Run Requirement Analysis
   async function handleAnalyze() {
     if (!selectedProjectId) {
       setError('Please select a project to analyze.')
@@ -130,26 +128,25 @@ ${(analysis.recommendations || []).map((r, i) => `${i + 1}. ${r}`).join('\n')}
 
   return (
     <AppLayout activeProjectId={selectedProjectId} activeProjectTitle={currentProject?.title}>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <div className="max-w-6xl mx-auto space-y-6">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[var(--pm-border)] pb-5">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
-                Step 9A: AI Module
+              <span className="pm-lavender-pill text-[10px] uppercase font-semibold tracking-wider px-2.5 py-0.5 rounded-full">
+                Step 9A &bull; AI Module
               </span>
-              <span className="text-xs text-slate-400">Software Requirements Specification Audit</span>
+              <span className="text-xs text-[var(--pm-text-muted)]">Software Requirements Specification Audit</span>
             </div>
-            <h1 className="text-2xl font-black text-slate-900 dark:text-white mt-1">
+            <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[var(--pm-text)] mt-1.5">
               Requirement Analyzer
             </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Analyze project objectives, functional &amp; technical specs, detect critical missing requirements, and receive recommendations for college evaluation.
+            <p className="text-xs sm:text-sm text-[var(--pm-text-muted)] mt-1 max-w-2xl">
+              Analyze project objectives, functional &amp; technical specs, detect critical missing requirements, and receive recommendations for evaluation.
             </p>
           </div>
 
-          {/* Action Bar / Project Select */}
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             <select
               value={selectedProjectId}
               onChange={(e) => {
@@ -157,7 +154,7 @@ ${(analysis.recommendations || []).map((r, i) => `${i + 1}. ${r}`).join('\n')}
                 setAnalysis(null)
               }}
               disabled={loading || loadingProjects}
-              className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 text-xs px-3 py-2 focus:border-indigo-500 focus:outline-none"
+              className="pm-input text-xs px-3 py-2 font-medium"
             >
               {projects.length === 0 ? (
                 <option value="">No projects found</option>
@@ -174,40 +171,40 @@ ${(analysis.recommendations || []).map((r, i) => `${i + 1}. ${r}`).join('\n')}
               type="button"
               onClick={handleAnalyze}
               disabled={!selectedProjectId || loading}
-              className="rounded-xl bg-indigo-600 hover:bg-indigo-500 px-4 py-2 text-xs font-semibold text-white shadow-sm disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
+              className="pm-btn-primary px-4 py-2 text-xs font-semibold disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
             >
-              {loading && <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />}
+              {loading && <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#FAF9F6] border-t-transparent" />}
               {loading ? 'Auditing Requirements...' : 'Analyze Requirements'}
             </button>
           </div>
         </div>
 
         {error && (
-          <div className="rounded-2xl border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 p-4 text-xs text-rose-700 dark:text-rose-300">
+          <div className="rounded-xl border border-[#EED5D5] bg-[#FDF2F2] p-4 text-xs text-[#8B3A3A]">
             {error}
           </div>
         )}
 
         {/* Empty State */}
         {!analysis && !loading && (
-          <div className="rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-12 text-center space-y-3">
-            <div className="w-12 h-12 mx-auto rounded-2xl bg-indigo-50 dark:bg-indigo-950 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
-              <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <div className="pm-card border-dashed p-12 text-center space-y-3">
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-[var(--pm-sage)] border border-[var(--pm-sage-border)] flex items-center justify-center text-[var(--pm-primary)]">
+              <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
                 <path d="M9 11l3 3L22 4" />
                 <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
               </svg>
             </div>
-            <h3 className="text-base font-bold text-slate-800 dark:text-slate-200">
+            <h3 className="font-heading text-base font-bold text-[var(--pm-text)]">
               No Requirement Analysis Generated Yet
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-              Select your academic project from the dropdown above and click <strong>&quot;Analyze Requirements&quot;</strong> to scan your proposal documents and identify functional gaps.
+            <p className="text-xs text-[var(--pm-text-muted)] max-w-md mx-auto leading-relaxed">
+              Select your academic project above and click <strong className="text-[var(--pm-text)]">&quot;Analyze Requirements&quot;</strong> to scan your proposal documents and identify functional gaps.
             </p>
             {selectedProjectId && (
               <button
                 type="button"
                 onClick={handleAnalyze}
-                className="mt-2 inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 cursor-pointer"
+                className="pm-btn-primary mt-2 inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold cursor-pointer"
               >
                 Analyze &quot;{currentProject?.title}&quot;
               </button>
@@ -219,33 +216,33 @@ ${(analysis.recommendations || []).map((r, i) => `${i + 1}. ${r}`).join('\n')}
         {analysis && (
           <div className="space-y-6">
             {/* Top Score & Summary Banner */}
-            <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="pm-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="space-y-2 max-w-2xl">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-2.5 py-0.5 rounded-full">
+                <span className="inline-block text-[10px] font-semibold uppercase tracking-wider text-[var(--pm-primary)] bg-[var(--pm-sage)] border border-[var(--pm-sage-border)] px-2.5 py-0.5 rounded-full">
                   Audit Completed
                 </span>
-                <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+                <h2 className="font-heading text-xl font-bold text-[var(--pm-text)]">
                   {analysis.project_title}
                 </h2>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                <p className="text-xs sm:text-sm text-[var(--pm-text-muted)] leading-relaxed">
                   {analysis.summary}
                 </p>
               </div>
 
               {/* Completeness Gauge */}
-              <div className="flex items-center gap-4 shrink-0 bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-100 dark:border-slate-800">
+              <div className="flex items-center gap-4 shrink-0 bg-[var(--pm-sage)]/60 p-4 rounded-xl border border-[var(--pm-sage-border)]">
                 <div className="text-center">
-                  <div className="text-3xl font-black text-indigo-600 dark:text-indigo-400">
+                  <div className="font-heading text-3xl font-bold text-[var(--pm-primary)]">
                     {analysis.completeness_score}%
                   </div>
-                  <span className="text-[10px] font-bold uppercase text-slate-400">
+                  <span className="text-[10px] font-semibold uppercase text-[var(--pm-text-muted)]">
                     SRS Completeness
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={handleCopyReport}
-                  className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                  className="pm-btn-secondary px-3 py-1.5 text-xs font-semibold cursor-pointer"
                 >
                   {copied ? '✓ Copied' : 'Copy Report'}
                 </button>
@@ -253,7 +250,7 @@ ${(analysis.recommendations || []).map((r, i) => `${i + 1}. ${r}`).join('\n')}
             </div>
 
             {/* Sub-Navigation Tabs */}
-            <div className="flex border-b border-slate-200 dark:border-slate-800 overflow-x-auto gap-2">
+            <div className="flex border-b border-[var(--pm-border)] overflow-x-auto gap-2">
               {[
                 { id: 'overview', label: 'Objectives & Functional', count: analysis.functional_requirements?.length },
                 { id: 'technical', label: 'Technical & Quality', count: analysis.technical_requirements?.length },
@@ -264,19 +261,19 @@ ${(analysis.recommendations || []).map((r, i) => `${i + 1}. ${r}`).join('\n')}
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`pb-3 px-3 text-xs font-semibold transition border-b-2 whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
+                  className={`pb-3 px-3.5 text-xs font-semibold transition-colors border-b-2 whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
                     activeTab === tab.id
-                      ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
-                      : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
+                      ? 'border-[var(--pm-primary)] text-[var(--pm-text)]'
+                      : 'border-transparent text-[var(--pm-text-muted)] hover:text-[var(--pm-text)]'
                   }`}
                 >
                   <span>{tab.label}</span>
                   {tab.count !== undefined && (
                     <span
-                      className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
+                      className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
                         tab.alert && tab.count > 0
-                          ? 'bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-400'
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                          ? 'bg-[#FDF6E9] text-[#7A541C] border border-[#EFE0BF]'
+                          : 'bg-[var(--pm-sage)] text-[var(--pm-text)]'
                       }`}
                     >
                       {tab.count}
@@ -289,44 +286,42 @@ ${(analysis.recommendations || []).map((r, i) => `${i + 1}. ${r}`).join('\n')}
             {/* Tab 1: Objectives & Functional */}
             {activeTab === 'overview' && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Objectives */}
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3">
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-indigo-600" />
+                <div className="pm-card p-5 space-y-3">
+                  <h3 className="font-heading text-sm font-bold text-[var(--pm-text)] flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-[var(--pm-lavender)]" />
                     Project Objectives
                   </h3>
                   <ul className="space-y-2">
                     {(analysis.objectives || []).map((obj, i) => (
-                      <li key={i} className="text-xs text-slate-600 dark:text-slate-300 flex items-start gap-2">
-                        <span className="font-bold text-indigo-600 text-[11px] mt-0.5">{i + 1}.</span>
+                      <li key={i} className="text-xs text-[var(--pm-text-muted)] flex items-start gap-2 leading-relaxed">
+                        <span className="font-bold text-[var(--pm-primary)] text-[11px] mt-0.5">{i + 1}.</span>
                         <span>{obj}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                {/* Functional Requirements */}
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3">
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-600" />
+                <div className="pm-card p-5 space-y-3">
+                  <h3 className="font-heading text-sm font-bold text-[var(--pm-text)] flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-[var(--pm-primary)]" />
                     Functional Requirements
                   </h3>
                   <div className="space-y-2.5">
                     {(analysis.functional_requirements || []).map((req, i) => (
-                      <div key={i} className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 text-xs">
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="font-semibold text-slate-900 dark:text-white">{req.title}</span>
+                      <div key={i} className="p-3 rounded-xl bg-[var(--pm-bg)] border border-[var(--pm-border)] text-xs space-y-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-semibold text-[var(--pm-text)]">{req.title}</span>
                           <span
-                            className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md uppercase ${
+                            className={`text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase ${
                               req.priority === 'High'
-                                ? 'bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
-                                : 'bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300'
+                                ? 'bg-[#FDF2F2] text-[#8B3A3A] border border-[#EED5D5]'
+                                : 'bg-[var(--pm-sage)] text-[var(--pm-primary)] border border-[var(--pm-sage-border)]'
                             }`}
                           >
                             {req.priority}
                           </span>
                         </div>
-                        <p className="text-slate-500 dark:text-slate-400">{req.description}</p>
+                        <p className="text-[var(--pm-text-muted)] leading-relaxed">{req.description}</p>
                       </div>
                     ))}
                   </div>
@@ -337,33 +332,31 @@ ${(analysis.recommendations || []).map((r, i) => `${i + 1}. ${r}`).join('\n')}
             {/* Tab 2: Technical & Non-Functional */}
             {activeTab === 'technical' && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Technical Requirements */}
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3">
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-blue-600" />
+                <div className="pm-card p-5 space-y-3">
+                  <h3 className="font-heading text-sm font-bold text-[var(--pm-text)] flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-[var(--pm-primary)]" />
                     Technical Architecture Requirements
                   </h3>
                   <div className="space-y-2">
                     {(analysis.technical_requirements || []).map((t, i) => (
-                      <div key={i} className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 text-xs flex items-start gap-2">
-                        <span className="font-bold text-indigo-600 uppercase text-[10px] min-w-16">{t.area}:</span>
-                        <span className="text-slate-600 dark:text-slate-300">{t.detail}</span>
+                      <div key={i} className="p-3 rounded-xl bg-[var(--pm-bg)] border border-[var(--pm-border)] text-xs flex items-start gap-2.5">
+                        <span className="font-semibold text-[var(--pm-primary)] uppercase text-[10px] min-w-16 pt-0.5">{t.area}:</span>
+                        <span className="text-[var(--pm-text-muted)] leading-relaxed">{t.detail}</span>
                       </div>
                     ))}
                   </div>
                 </div>
 
-                {/* Non-Functional Requirements */}
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3">
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-violet-600" />
+                <div className="pm-card p-5 space-y-3">
+                  <h3 className="font-heading text-sm font-bold text-[var(--pm-text)] flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-[var(--pm-lavender)]" />
                     Non-Functional &amp; Quality Attributes
                   </h3>
                   <div className="space-y-2">
                     {(analysis.non_functional_requirements || []).map((n, i) => (
-                      <div key={i} className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 text-xs flex items-start gap-2">
-                        <span className="font-bold text-violet-600 uppercase text-[10px] min-w-20">{n.category}:</span>
-                        <span className="text-slate-600 dark:text-slate-300">{n.description}</span>
+                      <div key={i} className="p-3 rounded-xl bg-[var(--pm-bg)] border border-[var(--pm-border)] text-xs flex items-start gap-2.5">
+                        <span className="font-semibold text-[var(--pm-lavender-ink)] uppercase text-[10px] min-w-20 pt-0.5">{n.category}:</span>
+                        <span className="text-[var(--pm-text-muted)] leading-relaxed">{n.description}</span>
                       </div>
                     ))}
                   </div>
@@ -374,46 +367,44 @@ ${(analysis.recommendations || []).map((r, i) => `${i + 1}. ${r}`).join('\n')}
             {/* Tab 3: Missing Gaps & Unclear Statements */}
             {activeTab === 'gaps' && (
               <div className="space-y-6">
-                {/* Missing Requirements */}
-                <div className="bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-900/60 rounded-2xl p-5 space-y-3">
-                  <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400">
+                <div className="pm-card p-5 space-y-3">
+                  <div className="flex items-center gap-2 text-[#7A541C]">
                     <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                       <line x1="12" y1="9" x2="12" y2="13" />
                       <line x1="12" y1="17" x2="12.01" y2="17" />
                     </svg>
-                    <h3 className="text-sm font-bold">Detected Missing Requirements / Edge Cases</h3>
+                    <h3 className="font-heading text-sm font-bold">Detected Missing Requirements / Edge Cases</h3>
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-[var(--pm-text-muted)]">
                     These requirements are frequently questioned during external viva examinations. Address them in your documentation.
                   </p>
-                  <div className="space-y-2">
+                  <div className="space-y-2.5">
                     {(analysis.missing_requirements || []).map((m, i) => (
-                      <div key={i} className="p-3 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-100 dark:border-amber-900/40 text-xs space-y-1">
-                        <div className="flex items-center justify-between">
-                          <span className="font-semibold text-slate-900 dark:text-white">{m.issue}</span>
-                          <span className="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/60 px-1.5 py-0.5 rounded">
+                      <div key={i} className="p-3.5 rounded-xl bg-[#FDF6E9] border border-[#EFE0BF] text-xs space-y-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-semibold text-[#303B35]">{m.issue}</span>
+                          <span className="text-[10px] font-semibold uppercase text-[#7A541C] bg-[#F7E8C9] px-2 py-0.5 rounded-full">
                             {m.importance}
                           </span>
                         </div>
-                        <p className="text-slate-600 dark:text-slate-300"><strong>Impact:</strong> {m.impact}</p>
+                        <p className="text-[#5C492B]"><strong>Impact:</strong> {m.impact}</p>
                       </div>
                     ))}
                   </div>
                 </div>
 
-                {/* Unclear Statements */}
                 {analysis.unclear_statements && analysis.unclear_statements.length > 0 && (
-                  <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3">
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  <div className="pm-card p-5 space-y-3">
+                    <h3 className="font-heading text-sm font-bold text-[var(--pm-text)]">
                       Ambiguous Statements Needing Clarification
                     </h3>
-                    <div className="space-y-2">
+                    <div className="space-y-2.5">
                       {analysis.unclear_statements.map((u, i) => (
-                        <div key={i} className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 text-xs space-y-1">
-                          <p className="font-medium text-slate-800 dark:text-slate-200 italic">&ldquo;{u.statement}&rdquo;</p>
-                          <p className="text-slate-500"><strong>Ambiguity:</strong> {u.ambiguity}</p>
-                          <p className="text-indigo-600 dark:text-indigo-400 font-medium"><strong>Clarification:</strong> {u.clarification_needed}</p>
+                        <div key={i} className="p-3.5 rounded-xl bg-[var(--pm-bg)] border border-[var(--pm-border)] text-xs space-y-1">
+                          <p className="font-medium text-[var(--pm-text)] italic">&ldquo;{u.statement}&rdquo;</p>
+                          <p className="text-[var(--pm-text-muted)]"><strong>Ambiguity:</strong> {u.ambiguity}</p>
+                          <p className="text-[var(--pm-primary)] font-medium"><strong>Clarification:</strong> {u.clarification_needed}</p>
                         </div>
                       ))}
                     </div>
@@ -424,18 +415,18 @@ ${(analysis.recommendations || []).map((r, i) => `${i + 1}. ${r}`).join('\n')}
 
             {/* Tab 4: Recommendations */}
             {activeTab === 'recommendations' && (
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-indigo-600" />
+              <div className="pm-card p-6 space-y-4">
+                <h3 className="font-heading text-sm font-bold text-[var(--pm-text)] flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-[var(--pm-lavender)]" />
                   Actionable Recommendations for Project Defense
                 </h3>
                 <div className="space-y-3">
                   {(analysis.recommendations || []).map((rec, i) => (
-                    <div key={i} className="flex items-start gap-3 p-3 rounded-xl bg-indigo-50/50 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/40 text-xs">
-                      <span className="w-5 h-5 rounded-full bg-indigo-600 text-white font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
+                    <div key={i} className="flex items-start gap-3 p-3.5 rounded-xl bg-[var(--pm-sage)]/45 border border-[var(--pm-sage-border)] text-xs">
+                      <span className="w-5 h-5 rounded-full bg-[var(--pm-primary)] text-[#FAF9F6] font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
                         {i + 1}
                       </span>
-                      <p className="text-slate-700 dark:text-slate-300 leading-relaxed">{rec}</p>
+                      <p className="text-[var(--pm-text)] leading-relaxed">{rec}</p>
                     </div>
                   ))}
                 </div>
@@ -444,14 +435,14 @@ ${(analysis.recommendations || []).map((r, i) => `${i + 1}. ${r}`).join('\n')}
 
             {/* Grounded Sources */}
             {analysis.sources && analysis.sources.length > 0 && (
-              <div className="rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 p-4 text-xs">
-                <span className="font-bold text-slate-700 dark:text-slate-300 block mb-2">
+              <div className="rounded-xl bg-[var(--pm-sage)]/45 border border-[var(--pm-sage-border)] p-4 text-xs">
+                <span className="font-semibold text-[var(--pm-text)] block mb-2">
                   Document Excerpts Used for Audit:
                 </span>
                 <div className="flex flex-wrap gap-2">
                   {analysis.sources.map((s, i) => (
-                    <span key={i} className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] text-slate-600 dark:text-slate-400">
-                      📄 {s.filename} {s.page_number ? `(Page ${s.page_number})` : ''}
+                    <span key={i} className="px-2.5 py-1 rounded-lg bg-[var(--pm-card)] border border-[var(--pm-border)] text-[11px] text-[var(--pm-text-muted)]">
+                      {s.filename} {s.page_number ? `(Page ${s.page_number})` : ''}
                     </span>
                   ))}
                 </div>

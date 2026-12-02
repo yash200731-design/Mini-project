@@ -6,15 +6,15 @@ import { apiClient } from '../lib/api'
 import { supabase } from '../lib/supabase'
 
 const CATEGORY_COLORS = {
-  'Entry Point': 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800',
-  'Router / API': 'bg-sky-100 text-sky-800 dark:bg-sky-950/70 dark:text-sky-300 border-sky-200 dark:border-sky-800',
-  'Service / Logic': 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
-  'UI Component': 'bg-violet-100 text-violet-800 dark:bg-violet-950/70 dark:text-violet-300 border-violet-200 dark:border-violet-800',
-  'Page / View': 'bg-purple-100 text-purple-800 dark:bg-purple-950/70 dark:text-purple-300 border-purple-200 dark:border-purple-800',
-  'Database / Schema': 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300 border-amber-200 dark:border-amber-800',
-  'Config / Build': 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700',
-  Test: 'bg-teal-100 text-teal-800 dark:bg-teal-950/70 dark:text-teal-300 border-teal-200 dark:border-teal-800',
-  Documentation: 'bg-orange-100 text-orange-800 dark:bg-orange-950/70 dark:text-orange-300 border-orange-200 dark:border-orange-800',
+  'Entry Point': 'bg-[var(--pm-sage)] text-[var(--pm-primary)] border-[var(--pm-sage-border)]',
+  'Router / API': 'pm-lavender-pill',
+  'Service / Logic': 'bg-[var(--pm-sage)] text-[var(--pm-text)] border-[var(--pm-sage-border)]',
+  'UI Component': 'pm-lavender-pill',
+  'Page / View': 'bg-[var(--pm-bg)] text-[var(--pm-text)] border-[var(--pm-border)]',
+  'Database / Schema': 'bg-[#FDF6E9] text-[#7A541C] border-[#EFE0BF]',
+  'Config / Build': 'bg-[var(--pm-bg)] text-[var(--pm-text-muted)] border-[var(--pm-border)]',
+  Test: 'bg-[var(--pm-sage)]/70 text-[var(--pm-primary)] border-[var(--pm-sage-border)]',
+  Documentation: 'bg-[var(--pm-bg)] text-[var(--pm-text-muted)] border-[var(--pm-border)]',
 }
 
 export default function GitHubAnalyzerPage() {
@@ -180,20 +180,20 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
     >
       <div className="max-w-6xl mx-auto space-y-6">
         {/* Page Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--pm-border)] pb-5">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+              <span className="pm-lavender-pill text-[10px] uppercase font-semibold tracking-wider px-2.5 py-0.5 rounded-full">
                 GitHub Codebase Intelligence
               </span>
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-[var(--pm-text-muted)]">
                 Architecture &amp; Per-File Function Explorer
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-1">
+            <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[var(--pm-text)] mt-1.5">
               GitHub Repository Analyzer
             </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">
+            <p className="text-xs sm:text-sm text-[var(--pm-text-muted)] mt-1 max-w-2xl">
               Paste any public GitHub repository URL to inspect its system architecture, compare alignment with your academic project, and discover the exact role and functions of every file.
             </p>
           </div>
@@ -202,13 +202,13 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
         {/* Analyzer Form Card */}
         <form
           onSubmit={handleAnalyzeRepo}
-          className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4"
+          className="pm-card p-5 sm:p-6 space-y-4"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <div className="lg:col-span-6 space-y-1">
+            <div className="lg:col-span-6 space-y-1.5">
               <label
                 htmlFor="github-repo-url"
-                className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                className="block text-xs font-semibold text-[var(--pm-text)]"
               >
                 GitHub Repository URL *
               </label>
@@ -220,14 +220,14 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
                 onChange={(e) => setRepoUrl(e.target.value)}
                 placeholder="https://github.com/owner/repository"
                 disabled={analyzing}
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none placeholder-slate-400"
+                className="pm-input w-full px-3.5 py-2.5 text-sm disabled:opacity-60"
               />
             </div>
 
-            <div className="lg:col-span-4 space-y-1">
+            <div className="lg:col-span-4 space-y-1.5">
               <label
                 htmlFor="github-project-context"
-                className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                className="block text-xs font-semibold text-[var(--pm-text)]"
               >
                 Align With Project (Optional)
               </label>
@@ -236,7 +236,7 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
                 value={selectedProjectId}
                 onChange={(e) => setSelectedProjectId(e.target.value)}
                 disabled={analyzing || loadingProjects}
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none"
+                className="pm-input w-full px-3 py-2.5 text-sm disabled:opacity-60"
               >
                 <option value="">Standalone Repository Analysis</option>
                 {projects.map((p) => (
@@ -247,10 +247,10 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
               </select>
             </div>
 
-            <div className="lg:col-span-2 space-y-1">
+            <div className="lg:col-span-2 space-y-1.5">
               <label
                 htmlFor="github-branch"
-                className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                className="block text-xs font-semibold text-[var(--pm-text)]"
               >
                 Branch (Optional)
               </label>
@@ -261,26 +261,23 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
                 onChange={(e) => setBranch(e.target.value)}
                 placeholder="main"
                 disabled={analyzing}
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm text-slate-900 dark:text-white focus:border-indigo-500 focus:outline-none placeholder-slate-400"
+                className="pm-input w-full px-3.5 py-2.5 text-sm disabled:opacity-60"
               />
             </div>
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-            <p className="text-[11px] text-slate-400">
-              Scans up to 60 prioritized source files (ignores <code className="text-slate-500 dark:text-slate-300">node_modules</code>, binaries, and lockfiles).
+            <p className="text-[11px] text-[var(--pm-text-muted)]">
+              Scans up to 60 prioritized source files (ignores <code className="text-[var(--pm-text)]">node_modules</code>, binaries, and lockfiles).
             </p>
             <button
               type="submit"
               disabled={analyzing}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-indigo-600/20 disabled:opacity-60 transition cursor-pointer shrink-0"
+              className="pm-btn-primary inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold disabled:opacity-60 cursor-pointer shrink-0"
             >
               {analyzing ? (
                 <>
-                  <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-                  </svg>
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#FAF9F6] border-t-transparent" />
                   Analyzing Repository...
                 </>
               ) : (
@@ -297,19 +294,19 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
 
         {/* Error Banner */}
         {error && (
-          <div className="rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 p-4 text-sm text-rose-700 dark:text-rose-300">
+          <div className="rounded-xl bg-[#FDF2F2] border border-[#EED5D5] p-4 text-sm text-[#8B3A3A]">
             {error}
           </div>
         )}
 
         {/* Loading State */}
         {analyzing && (
-          <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-12 text-center space-y-3">
-            <div className="h-10 w-10 mx-auto animate-spin rounded-full border-4 border-indigo-600 border-t-transparent" />
-            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">
-              Cloning metadata &amp; inspecting every source file...
+          <div className="pm-card p-12 text-center space-y-3">
+            <div className="h-9 w-9 mx-auto animate-spin rounded-full border-3 border-[var(--pm-primary)] border-t-transparent" />
+            <h3 className="font-heading text-sm font-bold text-[var(--pm-text)]">
+              Inspecting repository tree &amp; source files...
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+            <p className="text-xs text-[var(--pm-text-muted)] max-w-md mx-auto">
               Fetching repository tree from GitHub and generating function-by-function documentation with Gemini AI. This can take 10–25 seconds for multi-file projects.
             </p>
           </div>
@@ -317,17 +314,17 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
 
         {/* Empty Initial State */}
         {!analyzing && !result && (
-          <div className="rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 p-12 text-center space-y-3">
-            <div className="w-14 h-14 mx-auto rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
-              <svg className="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <div className="pm-card border-dashed p-12 text-center space-y-3">
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-[var(--pm-sage)] border border-[var(--pm-sage-border)] flex items-center justify-center text-[var(--pm-primary)]">
+              <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                 <polyline points="16 18 22 12 16 6" />
                 <polyline points="8 6 2 12 8 18" />
               </svg>
             </div>
-            <h3 className="text-base font-bold text-slate-800 dark:text-slate-200">
+            <h3 className="font-heading text-base font-bold text-[var(--pm-text)]">
               Ready to Inspect Any Public GitHub Repository
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
+            <p className="text-xs text-[var(--pm-text-muted)] max-w-md mx-auto leading-relaxed">
               Enter a GitHub repository URL above to automatically map its directory architecture and generate a complete file-by-file breakdown of functions, classes, and dependencies.
             </p>
           </div>
@@ -337,39 +334,39 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
         {!analyzing && result && (
           <div className="space-y-6">
             {/* Repository Overview Header */}
-            <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+            <section className="pm-card p-6 space-y-4">
               <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                    <span className="pm-lavender-pill text-xs font-semibold px-2.5 py-0.5 rounded-full">
                       Branch: {result.branch}
                     </span>
                     {result.primary_language && (
-                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[var(--pm-sage)] text-[var(--pm-primary)] border border-[var(--pm-sage-border)]">
                         {result.primary_language}
                       </span>
                     )}
-                    <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-[var(--pm-bg)] text-[var(--pm-text-muted)] border border-[var(--pm-border)]">
                       ★ {result.stars} stars
                     </span>
-                    <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                    <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-[var(--pm-bg)] text-[var(--pm-text)] border border-[var(--pm-border)]">
                       {result.analyzed_files_count} / {result.total_repo_files} files analyzed
                     </span>
                   </div>
 
-                  <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                  <h2 className="font-heading text-xl sm:text-2xl font-bold text-[var(--pm-text)] flex items-center gap-2">
                     <a
                       href={result.repo_url}
                       target="_blank"
                       rel="noreferrer"
-                      className="hover:text-indigo-600 dark:hover:text-indigo-400 transition underline-offset-4 hover:underline"
+                      className="hover:text-[var(--pm-primary)] transition-colors underline-offset-4 hover:underline"
                     >
                       {result.owner}/{result.repo_name}
                     </a>
                   </h2>
 
                   {result.description && (
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                    <p className="text-xs sm:text-sm text-[var(--pm-text-muted)]">
                       {result.description}
                     </p>
                   )}
@@ -379,20 +376,19 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
                   <button
                     type="button"
                     onClick={handleCopyMarkdown}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition cursor-pointer"
+                    className="pm-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold cursor-pointer"
                   >
                     {copied ? '✓ Copied Markdown' : 'Copy Full Report'}
                   </button>
                 </div>
               </div>
 
-              {/* Project Alignment Banner (when linked to an academic project) */}
               {result.project_alignment && (
-                <div className="rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/60 p-4 space-y-1">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                <div className="rounded-xl bg-[var(--pm-sage)]/55 border border-[var(--pm-sage-border)] p-4 space-y-1">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--pm-primary)]">
                     Alignment With Project: {result.project_title}
                   </div>
-                  <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[var(--pm-text)] leading-relaxed">
                     {result.project_alignment}
                   </p>
                 </div>
@@ -400,18 +396,18 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
             </section>
 
             {/* Navigation Tabs */}
-            <div className="flex border-b border-slate-200 dark:border-slate-800 gap-2">
+            <div className="flex border-b border-[var(--pm-border)] gap-2">
               <button
                 type="button"
                 onClick={() => setActiveTab('files')}
-                className={`pb-3 px-4 text-sm font-semibold border-b-2 transition cursor-pointer flex items-center gap-2 ${
+                className={`pb-3 px-4 text-sm font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
                   activeTab === 'files'
-                    ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
-                    : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400'
+                    ? 'border-[var(--pm-primary)] text-[var(--pm-text)]'
+                    : 'border-transparent text-[var(--pm-text-muted)] hover:text-[var(--pm-text)]'
                 }`}
               >
                 File-by-File Functions
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">
+                <span className="pm-lavender-pill text-[10px] font-semibold px-2 py-0.5 rounded-full">
                   {result.file_functions?.length || 0}
                 </span>
               </button>
@@ -419,10 +415,10 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
               <button
                 type="button"
                 onClick={() => setActiveTab('overview')}
-                className={`pb-3 px-4 text-sm font-semibold border-b-2 transition cursor-pointer ${
+                className={`pb-3 px-4 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
                   activeTab === 'overview'
-                    ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
-                    : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400'
+                    ? 'border-[var(--pm-primary)] text-[var(--pm-text)]'
+                    : 'border-transparent text-[var(--pm-text-muted)] hover:text-[var(--pm-text)]'
                 }`}
               >
                 Architecture &amp; Viva Highlights
@@ -432,11 +428,10 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
             {/* Tab 1: File-by-File Breakdown */}
             {activeTab === 'files' && (
               <section className="space-y-4">
-                {/* Search & Category Filter */}
-                <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                <div className="pm-card flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between p-3">
                   <div className="relative flex-1">
                     <svg
-                      className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"
+                      className="w-4 h-4 text-[var(--pm-text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
@@ -450,7 +445,7 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
                       value={fileSearch}
                       onChange={(e) => setFileSearch(e.target.value)}
                       placeholder="Filter by file path, function name, or purpose..."
-                      className="w-full pl-9 pr-4 py-1.5 text-sm bg-transparent rounded-lg border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-indigo-500 placeholder-slate-400"
+                      className="pm-input w-full pl-9 pr-4 py-1.5 text-sm"
                     />
                   </div>
 
@@ -460,10 +455,10 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
                         key={cat}
                         type="button"
                         onClick={() => setSelectedCategory(cat)}
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
                           selectedCategory === cat
-                            ? 'bg-indigo-600 text-white'
-                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                            ? 'bg-[var(--pm-primary)] text-[#FAF9F6]'
+                            : 'bg-[var(--pm-bg)] text-[var(--pm-text-muted)] border border-[var(--pm-border)] hover:bg-[var(--pm-sage)]/55 hover:text-[var(--pm-text)]'
                         }`}
                       >
                         {cat}
@@ -472,9 +467,8 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
                   </div>
                 </div>
 
-                {/* Files List */}
                 {filteredFiles.length === 0 ? (
-                  <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 text-center text-sm text-slate-500">
+                  <div className="pm-card p-8 text-center text-sm text-[var(--pm-text-muted)]">
                     No files match your filter criteria.
                   </div>
                 ) : (
@@ -482,17 +476,17 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
                     {filteredFiles.map((fileItem) => {
                       const badgeStyle =
                         CATEGORY_COLORS[fileItem.category] ||
-                        'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                        'bg-[var(--pm-bg)] text-[var(--pm-text-muted)] border-[var(--pm-border)]'
 
                       return (
                         <div
                           key={fileItem.file_path}
-                          className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3"
+                          className="pm-card p-5 space-y-3"
                         >
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div className="flex items-center gap-2 min-w-0">
                               <svg
-                                className="w-4 h-4 text-indigo-500 shrink-0"
+                                className="w-4 h-4 text-[var(--pm-primary)] shrink-0"
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
@@ -501,31 +495,31 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
                                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                                 <polyline points="14 2 14 8 20 8" />
                               </svg>
-                              <code className="text-sm font-bold text-slate-900 dark:text-white break-all">
+                              <code className="text-sm font-bold text-[var(--pm-text)] break-all">
                                 {fileItem.file_path}
                               </code>
                             </div>
                             <span
-                              className={`shrink-0 self-start sm:self-auto text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${badgeStyle}`}
+                              className={`shrink-0 self-start sm:self-auto text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${badgeStyle}`}
                             >
                               {fileItem.category}
                             </span>
                           </div>
 
-                          <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                          <p className="text-sm text-[var(--pm-text-muted)] leading-relaxed">
                             {fileItem.purpose}
                           </p>
 
                           {fileItem.key_functions?.length > 0 && (
                             <div className="space-y-1.5 pt-1">
-                              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                              <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--pm-text-muted)]">
                                 Functions / Exports Inside This File
                               </div>
                               <ul className="space-y-1.5">
                                 {fileItem.key_functions.map((fn, idx) => (
                                   <li
                                     key={idx}
-                                    className="text-xs text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 rounded-lg px-3 py-2 font-mono leading-relaxed"
+                                    className="text-xs text-[var(--pm-text)] bg-[var(--pm-bg)] border border-[var(--pm-border)] rounded-xl px-3 py-2 font-mono leading-relaxed"
                                   >
                                     {fn}
                                   </li>
@@ -536,13 +530,13 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
 
                           {fileItem.dependencies?.length > 0 && (
                             <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                              <span className="text-[11px] font-semibold text-slate-400 mr-1">
+                              <span className="text-[11px] font-semibold text-[var(--pm-text-muted)] mr-1">
                                 Uses:
                               </span>
                               {fileItem.dependencies.map((dep, idx) => (
                                 <span
                                   key={idx}
-                                  className="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700"
+                                  className="text-[11px] px-2 py-0.5 rounded-md bg-[var(--pm-sage)]/55 text-[var(--pm-text)] border border-[var(--pm-sage-border)]"
                                 >
                                   {dep}
                                 </span>
@@ -561,24 +555,24 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
             {activeTab === 'overview' && (
               <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div className="lg:col-span-2 space-y-6">
-                  <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-3 shadow-xs">
-                    <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  <div className="pm-card p-6 space-y-3">
+                    <h3 className="font-heading text-base font-bold text-[var(--pm-text)]">
                       System Architecture Summary
                     </h3>
-                    <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line">
+                    <p className="text-sm text-[var(--pm-text-muted)] leading-relaxed whitespace-pre-line">
                       {result.architecture_summary}
                     </p>
                   </div>
 
                   {result.architecture_flow?.length > 0 && (
-                    <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-xs">
-                      <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                    <div className="pm-card p-6 space-y-4">
+                      <h3 className="font-heading text-base font-bold text-[var(--pm-text)]">
                         Execution &amp; Data Flow
                       </h3>
                       <ol className="space-y-3">
                         {result.architecture_flow.map((step, idx) => (
-                          <li key={idx} className="flex items-start gap-3 text-sm text-slate-700 dark:text-slate-300">
-                            <span className="w-6 h-6 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-bold text-xs flex items-center justify-center shrink-0 border border-indigo-200 dark:border-indigo-800">
+                          <li key={idx} className="flex items-start gap-3 text-sm text-[var(--pm-text-muted)]">
+                            <span className="w-6 h-6 rounded-full bg-[var(--pm-sage)] text-[var(--pm-primary)] font-bold text-xs flex items-center justify-center shrink-0 border border-[var(--pm-sage-border)]">
                               {idx + 1}
                             </span>
                             <span className="leading-relaxed pt-0.5">{step}</span>
@@ -591,15 +585,15 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
 
                 <div className="space-y-6">
                   {result.tech_stack?.length > 0 && (
-                    <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-3 shadow-xs">
-                      <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                    <div className="pm-card p-6 space-y-3">
+                      <h3 className="font-heading text-base font-bold text-[var(--pm-text)]">
                         Detected Tech Stack
                       </h3>
                       <div className="flex flex-wrap gap-2">
                         {result.tech_stack.map((tech, idx) => (
                           <span
                             key={idx}
-                            className="text-xs font-semibold px-3 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-900"
+                            className="text-xs font-semibold px-3 py-1 rounded-lg bg-[var(--pm-sage)]/70 text-[var(--pm-primary)] border border-[var(--pm-sage-border)]"
                           >
                             {tech}
                           </span>
@@ -609,17 +603,17 @@ ${(result.viva_highlights || []).map((v, i) => `${i + 1}. ${v}`).join('\n')}
                   )}
 
                   {result.viva_highlights?.length > 0 && (
-                    <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-3 shadow-xs">
-                      <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                    <div className="pm-card p-6 space-y-3">
+                      <h3 className="font-heading text-base font-bold text-[var(--pm-text)]">
                         Viva &amp; Improvement Notes
                       </h3>
                       <ul className="space-y-2.5">
                         {result.viva_highlights.map((note, idx) => (
                           <li
                             key={idx}
-                            className="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed"
+                            className="flex items-start gap-2 text-xs text-[var(--pm-text-muted)] leading-relaxed"
                           >
-                            <span className="text-emerald-500 font-bold mt-0.5">•</span>
+                            <span className="text-[var(--pm-lavender-ink)] font-bold mt-0.5">&bull;</span>
                             <span>{note}</span>
                           </li>
                         ))}
