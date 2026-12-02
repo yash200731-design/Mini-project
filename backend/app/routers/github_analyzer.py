@@ -1,6 +1,5 @@
-import io
-from fastapi import APIRouter, Depends, status
-from fastapi.responses import StreamingResponse
+from typing import Any
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 
 from app.core.security import AuthenticatedUser, get_current_user
 from app.schemas import (
@@ -8,6 +7,11 @@ from app.schemas import (
     GitHubFullAnalysisResponse,
     GitHubHistoryItem,
     GitHubReportCreateResponse,
+)
+from app.services.pdf_report_service import (
+    PDFGenerationError,
+    build_pdf_filename,
+    generate_repository_pdf_report,
 )
 from app.services.repository_analyzer import (
     download_report_pdf,
@@ -18,6 +22,24 @@ from app.services.repository_analyzer import (
 )
 
 router = APIRouter(prefix="/api/github", tags=["GitHub Repository Analyzer"])
+
+
+def _pdf_response(pdf_bytes: bytes, filename: str) -> Response:
+    """Return a validated binary PDF Response with proper download headers."""
+    if not pdf_bytes or not pdf_bytes.startswith(b"%PDF-"):
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Generated PDF failed integrity verification.",
+        )
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
 
 
 @router.post(
@@ -44,6 +66,33 @@ def api_github_analyze(
         max_files=payload.max_files,
         include_file_functions=payload.include_file_functions,
     )
+
+
+@router.post(
+    "/report/direct-download",
+    status_code=status.HTTP_200_OK,
+    summary="Render and download a PDF directly from an authenticated user's active analysis payload",
+)
+def api_github_direct_download_report(
+    analysis_payload: dict[str, Any],
+    current_user: AuthenticatedUser = Depends(get_current_user),
+):
+    """
+    Fallback PDF download endpoint when history persistence is pending SQL migration
+    or server memory reset between analysis and download.
+    """
+    _ = current_user
+    try:
+        pdf_bytes = generate_repository_pdf_report(analysis_payload)
+    except PDFGenerationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(exc),
+        ) from exc
+
+    repo_name = str(analysis_payload.get("repo_name") or "Repository")
+    filename = build_pdf_filename(repo_name)
+    return _pdf_response(pdf_bytes, filename)
 
 
 @router.post(
@@ -115,7 +164,7 @@ def api_github_download_report(
     current_user: AuthenticatedUser = Depends(get_current_user),
 ):
     """
-    Enforce user ownership and stream the validated PDF report with filename:
+    Enforce user ownership and return the validated PDF report with filename:
     ProjectMentor_GitHub_Report_<RepositoryName>.pdf
     """
     pdf_bytes, filename = download_report_pdf(
@@ -123,12 +172,4 @@ def api_github_download_report(
         user_id=current_user.id,
         access_token=current_user.access_token,
     )
-    return StreamingResponse(
-        io.BytesIO(pdf_bytes),
-        media_type="application/pdf",
-        headers={
-            "Content-Disposition": f'attachment; filename="{filename}"',
-            "Content-Length": str(len(pdf_bytes)),
-            "X-Content-Type-Options": "nosniff",
-        },
-    )
+    return _pdf_response(pdf_bytes, filename)

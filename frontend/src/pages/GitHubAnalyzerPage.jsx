@@ -167,38 +167,81 @@ export default function GitHubAnalyzerPage() {
     setError('')
     setPdfMessage('')
     try {
-      const createRes = await apiClient.post(
-        `/api/github/report/${analysisId}`,
-        {},
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      )
-      const reportId = createRes.data?.report_id || analysisId
-      const expectedFilename = createRes.data?.filename || sanitizePdfFilename(repoName)
+      let expectedFilename = sanitizePdfFilename(repoName)
+      let pdfBlobData = null
 
-      const downloadRes = await apiClient.get(
-        `/api/github/report/${reportId}/download`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-          responseType: 'blob',
-        }
-      )
+      try {
+        const createRes = await apiClient.post(
+          `/api/github/report/${analysisId}`,
+          {},
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        )
+        const reportId = createRes.data?.report_id || analysisId
+        expectedFilename = createRes.data?.filename || expectedFilename
 
-      const blob = new Blob([downloadRes.data], { type: 'application/pdf' })
+        const downloadRes = await apiClient.get(
+          `/api/github/report/${reportId}/download`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+            responseType: 'blob',
+          }
+        )
+        pdfBlobData = downloadRes.data
+      } catch (primaryErr) {
+        // Fallback when SQL migration is pending and server worker restarted
+        if (result && result.analysis_id === analysisId) {
+          const directRes = await apiClient.post(
+            '/api/github/report/direct-download',
+            result,
+            {
+              headers: { Authorization: `Bearer ${token}` },
+              responseType: 'blob',
+            }
+          )
+          pdfBlobData = directRes.data
+        } else {
+          throw primaryErr
+        }
+      }
+
+      const blob = new Blob([pdfBlobData], { type: 'application/pdf' })
+      if (blob.size < 100) {
+        throw new Error('Generated PDF file was empty.')
+      }
+
+      const signature = await blob.slice(0, 5).text()
+      if (signature !== '%PDF-') {
+        const textBody = await blob.text()
+        try {
+          const parsed = JSON.parse(textBody)
+          throw new Error(parsed.detail || 'Server did not return a valid PDF document.')
+        } catch {
+          throw new Error('Server did not return a valid PDF document.')
+        }
+      }
+
       const url = window.URL.createObjectURL(blob)
       const link = document.createElement('a')
+      link.style.display = 'none'
       link.href = url
       link.setAttribute('download', expectedFilename)
       document.body.appendChild(link)
       link.click()
-      link.remove()
-      window.URL.revokeObjectURL(url)
+
+      // Delay cleanup so Microsoft Edge / Chromium finishes writing the blob to Downloads
+      setTimeout(() => {
+        link.remove()
+      }, 1500)
+      setTimeout(() => {
+        window.URL.revokeObjectURL(url)
+      }, 60000)
 
       setPdfMessage(`Downloaded ${expectedFilename}`)
       loadHistory()
     } catch (err) {
-      let detail = 'Failed to generate or download PDF report.'
+      let detail = err.message || 'Failed to generate or download PDF report.'
       if (err.response?.data instanceof Blob) {
         try {
           const txt = await err.response.data.text()

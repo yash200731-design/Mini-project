@@ -525,3 +525,10 @@ def test_pdf_generation_download_history_and_user_isolation():
         assert client.get(f"/api/github/report/{rep_data['report_id']}/download").status_code == 404
         assert client.post(f"/api/github/report/{analysis_id}").status_code == 404
         assert client.get(f"/api/github/history/{analysis_id}").status_code == 404
+
+        # 5. Direct download fallback renders validated PDF cleanly
+        direct_res = client.post("/api/github/report/direct-download", json=analyze_res.json())
+        assert direct_res.status_code == 200
+        assert direct_res.headers["content-type"] == "application/pdf"
+        assert "ProjectMentor_GitHub_Report_smart-campus.pdf" in direct_res.headers["content-disposition"]
+        assert direct_res.content.startswith(b"%PDF-")
