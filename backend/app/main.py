@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.core.config import settings
-from app.routers import ai_features, auth, chat, connection, documents, health, projects
+from app.routers import ai_features, auth, chat, connection, documents, github_analyzer, health, projects
 
 # Initialize the FastAPI application
 app = FastAPI(
@@ -44,6 +44,7 @@ app.include_router(projects.router)
 app.include_router(documents.router)
 app.include_router(chat.router)
 app.include_router(ai_features.router)
+app.include_router(github_analyzer.router)
 
 
 @app.get("/", tags=["Root"])

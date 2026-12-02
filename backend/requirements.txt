@@ -22,3 +22,6 @@ pytest==9.2.0
 
 # AI & Gemini RAG Pipeline (Embeddings & Generative Chat)
 google-genai==3.6.1
+
+# PDF Report Generation
+reportlab==5.1.3

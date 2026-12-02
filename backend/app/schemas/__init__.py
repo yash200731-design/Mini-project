@@ -382,3 +382,193 @@ class GitHubRepoAnalyzeResponse(BaseModel):
     architecture_flow: list[str] = []
     file_functions: list[GitHubFileFunctionItem] = []
     viva_highlights: list[str] = []
+
+
+# ==========================================
+# Full GitHub Repository Analyzer & PDF Reports
+# ==========================================
+
+
+class GitHubAnalyzePayload(BaseModel):
+    """Payload for POST /api/github/analyze."""
+
+    repo_url: str = Field(..., min_length=3, max_length=500)
+    project_id: str | None = None
+    branch: str | None = Field(default=None, max_length=150)
+    max_files: int = Field(default=45, ge=5, le=100)
+    include_file_functions: bool = True
+
+
+class GitHubOverviewSchema(BaseModel):
+    """Repository overview metadata fetched from GitHub API."""
+
+    repo_name: str
+    owner: str
+    description: str | None = None
+    primary_language: str | None = None
+    stars: int = 0
+    forks: int = 0
+    open_issues: int = 0
+    last_updated: str | None = None
+    branch: str = "main"
+    repo_url: str
+    license_name: str | None = None
+    total_repo_files: int = 0
+    analyzed_files_count: int = 0
+    skipped_files_count: int = 0
+
+
+class GitHubDirCount(BaseModel):
+    name: str
+    file_count: int
+
+
+class GitHubStructureSchema(BaseModel):
+    top_level_dirs: list[GitHubDirCount] = []
+    root_files: list[str] = []
+    important_files: list[str] = []
+    config_files: list[str] = []
+    test_files_count: int = 0
+    languages: dict[str, float] = {}
+    frameworks_and_dependencies: list[str] = []
+    dependency_notes: list[str] = []
+    project_organization: str = ""
+
+
+class GitHubQualitySmell(BaseModel):
+    category: str
+    severity: str
+    finding: str
+    evidence: str
+
+
+class GitHubCodeQualitySchema(BaseModel):
+    quality_score: int = 0
+    inspected_code_files: int = 0
+    code_organization: str = ""
+    naming_conventions: str = ""
+    duplicate_code_indicators: str = ""
+    error_handling: str = ""
+    maintainability: str = ""
+    potential_code_smells: list[GitHubQualitySmell] = []
+
+
+class GitHubSecurityFinding(BaseModel):
+    type: str
+    severity: str
+    file_path: str | None = None
+    line_number: int | None = None
+    detail: str
+
+
+class GitHubSecuritySchema(BaseModel):
+    total_findings: int = 0
+    inspected_files_count: int = 0
+    secret_findings: list[GitHubSecurityFinding] = []
+    unsafe_patterns: list[GitHubSecurityFinding] = []
+    insecure_configs: list[GitHubSecurityFinding] = []
+    dependency_warnings: list[str] = []
+    security_disclaimer: str = ""
+
+
+class GitHubDocumentationSchema(BaseModel):
+    has_readme: bool = False
+    readme_path: str | None = None
+    has_project_description: bool = False
+    has_install_instructions: bool = False
+    has_usage_instructions: bool = False
+    has_api_docs: bool = False
+    has_contributing_guidelines: bool = False
+    documentation_score: int = 0
+    notes: list[str] = []
+
+
+class GitHubCommitSummary(BaseModel):
+    sha: str = ""
+    message: str = ""
+    date: str = ""
+
+
+class GitHubHealthSchema(BaseModel):
+    commit_activity: str = ""
+    recent_commits: list[GitHubCommitSummary] = []
+    commits_available: bool = False
+    contributors: str = ""
+    contributor_count: int | None = None
+    contributors_available: bool = False
+    branch_info: str = ""
+    branches_available: bool = False
+    maintenance_indicators: str = ""
+    dependency_management: str = ""
+    license_name: str = ""
+
+
+class GitHubOverallAssessmentSchema(BaseModel):
+    grade: str = "B"
+    readiness: str = "Evaluated"
+    verdict: str = ""
+
+
+class GitHubAIAnalysisSchema(BaseModel):
+    executive_summary: str = ""
+    architecture_summary: str = ""
+    project_alignment: str | None = None
+    tech_stack: list[str] = []
+    architecture_flow: list[str] = []
+    important_findings: list[str] = []
+    improvement_opportunities: list[str] = []
+    recommendations: list[str] = []
+    overall_assessment: GitHubOverallAssessmentSchema = Field(
+        default_factory=GitHubOverallAssessmentSchema
+    )
+    viva_highlights: list[str] = []
+
+
+class GitHubFullAnalysisResponse(BaseModel):
+    """Complete analysis payload combining deterministic checks and Gemini insights."""
+
+    analysis_id: str
+    saved_to_history: bool = False
+    report_storage_path: str | None = None
+    analyzed_at: str
+    owner: str
+    repo_name: str
+    repo_url: str
+    project_id: str | None = None
+    project_title: str | None = None
+    overview: GitHubOverviewSchema
+    structure: GitHubStructureSchema
+    code_quality: GitHubCodeQualitySchema
+    security: GitHubSecuritySchema
+    documentation: GitHubDocumentationSchema
+    health: GitHubHealthSchema
+    ai_analysis: GitHubAIAnalysisSchema
+    file_functions: list[GitHubFileFunctionItem] = []
+
+
+class GitHubReportCreateResponse(BaseModel):
+    """Metadata returned after generating a PDF report for an analysis."""
+
+    report_id: str
+    analysis_id: str
+    filename: str
+    storage_path: str | None = None
+    stored_in_supabase: bool = False
+    size_bytes: int
+    generated_at: str
+
+
+class GitHubHistoryItem(BaseModel):
+    """Summary entry for a stored GitHub analysis in user history."""
+
+    id: str
+    repo_url: str
+    repository_name: str
+    owner: str = ""
+    project_id: str | None = None
+    primary_language: str | None = None
+    grade: str | None = None
+    quality_score: int | None = None
+    security_findings_count: int | None = None
+    has_report: bool = False
+    created_at: datetime | str | None = None
