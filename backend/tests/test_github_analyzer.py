@@ -532,3 +532,40 @@ def test_pdf_generation_download_history_and_user_isolation():
         assert direct_res.headers["content-type"] == "application/pdf"
         assert "ProjectMentor_GitHub_Report_smart-campus.pdf" in direct_res.headers["content-disposition"]
         assert direct_res.content.startswith(b"%PDF-")
+
+
+def test_github_analyze_auto_adds_project_and_indexes_context():
+    """
+    Verify POST /api/github/analyze with auto_add_to_projects=True automatically
+    provisions the project, indexes repo context for Viva/SRS/RAG, and returns metadata.
+    """
+    repo_data = _sample_multi_lang_repo(with_readme=True, with_secret=False)
+
+    with patch.object(settings, "gemini_api_key", "fake-key"), patch.object(
+        settings, "supabase_url", ""
+    ), patch(
+        "app.services.repository_analyzer.fetch_github_repo_contents",
+        return_value=repo_data,
+    ), patch(
+        "app.services.repository_analyzer.generate_full_repository_ai_analysis",
+        return_value=_sample_ai_synthesis(),
+    ), patch(
+        "app.services.repository_analyzer._sync_analysis_to_project",
+        return_value=(MOCK_PROJECT_ID, "smart-campus", True, "doc-123", 6),
+    ) as mock_sync:
+        res = client.post(
+            "/api/github/analyze",
+            json={
+                "repo_url": "https://github.com/demo-org/smart-campus",
+                "auto_add_to_projects": True,
+            },
+        )
+        assert res.status_code == 200
+        data = res.json()
+
+        mock_sync.assert_called_once()
+        assert data["project_id"] == MOCK_PROJECT_ID
+        assert data["project_title"] == "smart-campus"
+        assert data["auto_created_project"] is True
+        assert data["indexed_document_id"] == "doc-123"
+        assert data["indexed_chunks_count"] == 6

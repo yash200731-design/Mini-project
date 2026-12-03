@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import AppLayout from '../components/AppLayout'
 import { useAuth } from '../context/useAuth'
 import { apiClient } from '../lib/api'
@@ -43,6 +43,7 @@ export default function GitHubAnalyzerPage() {
 
   const [repoUrl, setRepoUrl] = useState('')
   const [branch, setBranch] = useState('')
+  const [autoAddProject, setAutoAddProject] = useState(true)
   const [analyzing, setAnalyzing] = useState(false)
   const [progressStep, setProgressStep] = useState(0)
   const [error, setError] = useState('')
@@ -141,15 +142,20 @@ export default function GitHubAnalyzerPage() {
           branch: branch.trim() || null,
           max_files: 45,
           include_file_functions: true,
+          auto_add_to_projects: autoAddProject,
         },
         {
           headers: { Authorization: `Bearer ${token}` },
         }
       )
       setResult(res.data)
+      if (res.data?.project_id) {
+        setSelectedProjectId(res.data.project_id)
+      }
       setSelectedCategory('All')
       setFileSearch('')
       setActiveTab('overview')
+      loadProjects()
       loadHistory()
     } catch (err) {
       setError(
@@ -441,9 +447,18 @@ ${(ai.recommendations || []).map((r, i) => `${i + 1}. ${r}`).join('\n')}
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-            <p className="text-[11px] text-[var(--pm-text-muted)]">
-              Public GitHub repos only. Automatically redacts detected secret values and excludes binaries &amp; <code className="text-[var(--pm-text)]">node_modules</code>.
-            </p>
+            <label className="inline-flex items-center gap-2 text-xs text-[var(--pm-text)] cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={autoAddProject}
+                onChange={(e) => setAutoAddProject(e.target.checked)}
+                disabled={analyzing}
+                className="h-4 w-4 rounded border-[var(--pm-border)] accent-[var(--pm-primary)] cursor-pointer"
+              />
+              <span>
+                Auto-add repository to <strong>My Projects</strong> &amp; index for Viva, SRS &amp; AI Mentor Chat
+              </span>
+            </label>
             <button
               type="submit"
               disabled={analyzing}
@@ -662,8 +677,57 @@ ${(ai.recommendations || []).map((r, i) => `${i + 1}. ${r}`).join('\n')}
                 </div>
               </div>
 
+              {result.project_id && (
+                <div className="rounded-xl bg-[var(--pm-rose)]/55 border border-[var(--pm-rose-border)] p-4 space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--pm-primary)] text-[#FAF7F6]">
+                          {result.auto_created_project ? 'Added to My Projects' : 'Synced to Project'}
+                        </span>
+                        <span className="text-xs font-bold text-[var(--pm-text)]">
+                          {result.project_title || result.repo_name}
+                        </span>
+                      </div>
+                      <p className="text-xs text-[var(--pm-text-muted)] mt-1">
+                        {result.indexed_chunks_count > 0
+                          ? `Repository overview and file breakdown indexed into ${result.indexed_chunks_count} RAG vector chunks.`
+                          : 'Repository saved to your academic projects workspace for Viva, SRS, and Mentor Chat.'}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    <Link
+                      to={`/projects/${result.project_id}/viva`}
+                      className="pm-btn-primary px-3 py-1.5 text-xs font-semibold inline-flex items-center gap-1.5"
+                    >
+                      Generate Viva Questions →
+                    </Link>
+                    <Link
+                      to={`/projects/${result.project_id}/analyzer`}
+                      className="pm-btn-secondary px-3 py-1.5 text-xs font-semibold inline-flex items-center gap-1.5"
+                    >
+                      SRS Requirement Analyzer
+                    </Link>
+                    <Link
+                      to={`/projects/${result.project_id}`}
+                      className="pm-btn-secondary px-3 py-1.5 text-xs font-semibold inline-flex items-center gap-1.5"
+                    >
+                      Open AI Mentor &amp; Docs
+                    </Link>
+                    <Link
+                      to={`/projects/${result.project_id}/summarizer`}
+                      className="pm-btn-secondary px-3 py-1.5 text-xs font-semibold inline-flex items-center gap-1.5"
+                    >
+                      Paper / Doc Summarizer
+                    </Link>
+                  </div>
+                </div>
+              )}
+
               {aiAnalysis.project_alignment && (
-                <div className="rounded-xl bg-[var(--pm-rose)]/55 border border-[var(--pm-rose-border)] p-4 space-y-1">
+                <div className="rounded-xl bg-[var(--pm-bg)] border border-[var(--pm-border)] p-4 space-y-1">
                   <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--pm-primary)]">
                     Alignment With Project: {result.project_title}
                   </div>

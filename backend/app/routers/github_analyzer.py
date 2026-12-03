@@ -65,6 +65,7 @@ def api_github_analyze(
         branch=payload.branch,
         max_files=payload.max_files,
         include_file_functions=payload.include_file_functions,
+        auto_add_to_projects=payload.auto_add_to_projects,
     )
 
 

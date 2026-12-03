@@ -397,6 +397,7 @@ class GitHubAnalyzePayload(BaseModel):
     branch: str | None = Field(default=None, max_length=150)
     max_files: int = Field(default=45, ge=5, le=100)
     include_file_functions: bool = True
+    auto_add_to_projects: bool = True
 
 
 class GitHubOverviewSchema(BaseModel):
@@ -536,6 +537,9 @@ class GitHubFullAnalysisResponse(BaseModel):
     repo_url: str
     project_id: str | None = None
     project_title: str | None = None
+    auto_created_project: bool = False
+    indexed_document_id: str | None = None
+    indexed_chunks_count: int = 0
     overview: GitHubOverviewSchema
     structure: GitHubStructureSchema
     code_quality: GitHubCodeQualitySchema

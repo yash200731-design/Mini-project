@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 import logging
+import re
 from typing import Any, Optional
 import uuid
 
@@ -11,7 +12,10 @@ from app.database.supabase_client import (
     get_authenticated_supabase_client,
     get_supabase_admin_client,
 )
-from app.schemas import parse_description_and_tech_stack
+from app.schemas import (
+    format_description_with_tech_stack,
+    parse_description_and_tech_stack,
+)
 from app.services.ai_tools_service import _verify_project_ownership
 from app.services.code_quality_service import (
     analyze_code_quality,
@@ -59,6 +63,242 @@ def _get_db_client(access_token: Optional[str]):
     return get_supabase_admin_client()
 
 
+def _build_repo_knowledge_document(
+    payload: dict[str, Any],
+    repo_data: dict[str, Any],
+) -> str:
+    """
+    Build a structured plain-text knowledge document summarizing the GitHub repository
+    so Viva Prep, Requirement Analyzer, Paper/Doc Summarizer, and RAG Chat can inspect
+    its full architecture, quality, security, and per-file functions.
+    """
+    ov = payload.get("overview") or {}
+    st = payload.get("structure") or {}
+    cq = payload.get("code_quality") or {}
+    sec = payload.get("security") or {}
+    doc = payload.get("documentation") or {}
+    health = payload.get("health") or {}
+    ai = payload.get("ai_analysis") or {}
+    overall = ai.get("overall_assessment") or {}
+
+    lines = [
+        f"GITHUB REPOSITORY TECHNICAL ANALYSIS: {ov.get('owner')}/{ov.get('repo_name')}",
+        f"Repository URL: {ov.get('repo_url')}",
+        f"Branch: {ov.get('branch')} | Primary Language: {ov.get('primary_language') or 'Mixed'}",
+        f"Description: {ov.get('description') or 'Not specified'}",
+        f"Stars: {ov.get('stars', 0)} | Forks: {ov.get('forks', 0)} | Open Issues: {ov.get('open_issues', 0)}",
+        "",
+        "=== EXECUTIVE SUMMARY ===",
+        ai.get("executive_summary") or "",
+        "",
+        "=== ARCHITECTURE OVERVIEW ===",
+        ai.get("architecture_summary") or "",
+        "",
+        "=== EXECUTION & DATA FLOW ===",
+    ]
+    for idx, step in enumerate(ai.get("architecture_flow") or [], start=1):
+        lines.append(f"{idx}. {step}")
+
+    lines.extend([
+        "",
+        "=== TECHNOLOGY STACK & DEPENDENCIES ===",
+        "Tech Stack: " + ", ".join(ai.get("tech_stack") or []),
+        "Languages: " + ", ".join(f"{k} ({v}%)" for k, v in (st.get("languages") or {}).items()),
+        "Parsed Dependencies: " + ", ".join(st.get("frameworks_and_dependencies") or []),
+        "Configuration Files: " + ", ".join(st.get("config_files") or []),
+        "",
+        "=== REPOSITORY STRUCTURE & ORGANIZATION ===",
+        st.get("project_organization") or "",
+        "Important Files: " + ", ".join(st.get("important_files") or []),
+        "",
+        "=== CODE QUALITY & SECURITY SUMMARY ===",
+        f"Code Quality Score: {cq.get('quality_score', 'N/A')}/100",
+        f"Error Handling: {cq.get('error_handling') or ''}",
+        f"Maintainability: {cq.get('maintainability') or ''}",
+        f"Documentation Score: {doc.get('documentation_score', 'N/A')}/100 | README Present: {doc.get('has_readme')}",
+        f"Maintenance: {health.get('maintenance_indicators') or ''}",
+        f"Security Scan Note: {sec.get('security_disclaimer') or ''}",
+        "",
+        "=== IMPORTANT FINDINGS & RECOMMENDATIONS ===",
+    ])
+    for item in ai.get("important_findings") or []:
+        lines.append(f"- Finding: {item}")
+    for rec in ai.get("recommendations") or []:
+        lines.append(f"- Recommendation: {rec}")
+
+    lines.extend([
+        "",
+        f"=== OVERALL ASSESSMENT (Grade {overall.get('grade', 'B')} - {overall.get('readiness', '')}) ===",
+        overall.get("verdict") or "",
+        "",
+        "=== FILE-BY-FILE FUNCTION BREAKDOWN ===",
+    ])
+    for ff in payload.get("file_functions") or []:
+        lines.append(f"File: {ff.get('file_path')} [{ff.get('category')}]")
+        lines.append(f"Purpose: {ff.get('purpose')}")
+        for fn in ff.get("key_functions") or []:
+            lines.append(f"  * {fn}")
+        lines.append("")
+
+    readme_excerpt = (repo_data.get("readme_content") or "").strip()
+    if readme_excerpt:
+        lines.extend([
+            "=== README EXCERPT ===",
+            readme_excerpt[:3500],
+        ])
+
+    return "\n".join(lines).strip()
+
+
+def _sync_analysis_to_project(
+    payload: dict[str, Any],
+    repo_data: dict[str, Any],
+    user_id: str,
+    access_token: Optional[str],
+    existing_project_id: Optional[str],
+    existing_project_title: Optional[str],
+) -> tuple[Optional[str], Optional[str], bool, Optional[str], int]:
+    """
+    Create (or link to) an academic project in `public.projects` and upload + vector-index
+    the repository knowledge document so Viva Prep, Requirement Analyzer, Paper Summarizer,
+    and AI Mentor Chat can all work directly from the analyzed GitHub repository.
+    Returns (project_id, project_title, auto_created_project, doc_id, chunks_count).
+    """
+    if not settings.is_supabase_configured():
+        return existing_project_id, existing_project_title, False, None, 0
+
+    db = _get_db_client(access_token)
+    project_id = existing_project_id
+    project_title = existing_project_title
+    auto_created_project = False
+
+    repo_name = str(payload.get("repo_name") or "GitHub Project").strip()
+    owner = str(payload.get("owner") or "").strip()
+    ai = payload.get("ai_analysis") or {}
+    st = payload.get("structure") or {}
+
+    tech_items = list(ai.get("tech_stack") or [])
+    for lang in (st.get("languages") or {}).keys():
+        if lang not in tech_items:
+            tech_items.append(lang)
+    tech_stack_str = ", ".join(tech_items[:10]) or payload.get("overview", {}).get("primary_language")
+
+    # 1. Auto-create or reuse matching academic project when no project_id was selected
+    if not project_id:
+        candidate_title = repo_name[:180]
+        try:
+            existing_res = (
+                db.table("projects")
+                .select("id, title")
+                .eq("user_id", user_id)
+                .eq("title", candidate_title)
+                .limit(1)
+                .execute()
+            )
+            if existing_res.data:
+                project_id = str(existing_res.data[0]["id"])
+                project_title = existing_res.data[0]["title"]
+            else:
+                base_desc = (
+                    f"GitHub Repository: {payload.get('repo_url')}\n\n"
+                    f"{(ai.get('executive_summary') or payload.get('overview', {}).get('description') or '').strip()}"
+                ).strip()
+                formatted_desc = format_description_with_tech_stack(
+                    base_desc[:1400], tech_stack_str
+                )
+                created_res = (
+                    db.table("projects")
+                    .insert({
+                        "user_id": user_id,
+                        "title": candidate_title,
+                        "description": formatted_desc,
+                    })
+                    .execute()
+                )
+                if created_res.data:
+                    project_id = str(created_res.data[0]["id"])
+                    project_title = created_res.data[0]["title"]
+                    auto_created_project = True
+        except Exception as exc:
+            logger.warning("Failed to auto-create project for GitHub repo %s/%s: %s", owner, repo_name, exc)
+            return None, None, False, None, 0
+
+    if not project_id:
+        return None, None, False, None, 0
+
+    # 2. Upload & vector-index structured repository knowledge document into the project
+    doc_id: Optional[str] = None
+    chunks_count = 0
+    try:
+        knowledge_text = _build_repo_knowledge_document(payload, repo_data)
+        knowledge_bytes = knowledge_text.encode("utf-8")
+        safe_repo = re.sub(r"[^A-Za-z0-9._-]", "_", repo_name).strip("._") or "repo"
+        doc_filename = f"github_repo_{safe_repo}_context.txt"
+        storage_path = f"{user_id}/{project_id}/{uuid.uuid4().hex[:12]}_{doc_filename}"
+
+        # Clean up previous auto-generated repo context doc for the same repo in this project
+        try:
+            old_docs = (
+                db.table("documents")
+                .select("id, storage_path")
+                .eq("project_id", project_id)
+                .eq("user_id", user_id)
+                .eq("filename", doc_filename)
+                .execute()
+            )
+            old_paths = [d["storage_path"] for d in (old_docs.data or []) if d.get("storage_path")]
+            if old_paths and settings.supabase_secret_key.strip():
+                try:
+                    get_supabase_admin_client().storage.from_(settings.storage_bucket).remove(old_paths)
+                except Exception:
+                    pass
+            if old_docs.data:
+                db.table("documents").delete().eq("project_id", project_id).eq(
+                    "user_id", user_id
+                ).eq("filename", doc_filename).execute()
+        except Exception:
+            pass
+
+        if settings.supabase_secret_key.strip():
+            get_supabase_admin_client().storage.from_(settings.storage_bucket).upload(
+                path=storage_path,
+                file=knowledge_bytes,
+                file_options={"content-type": "text/plain", "upsert": "true"},
+            )
+
+        doc_insert = (
+            db.table("documents")
+            .insert({
+                "user_id": user_id,
+                "project_id": project_id,
+                "filename": doc_filename,
+                "storage_path": storage_path,
+                "file_type": "TXT",
+                "status": "processed",
+            })
+            .execute()
+        )
+        if doc_insert.data:
+            doc_id = str(doc_insert.data[0]["id"])
+            if settings.supabase_secret_key.strip():
+                try:
+                    from app.services.rag_service import index_document
+
+                    chunks_count = index_document(
+                        document_id=doc_id,
+                        project_id=project_id,
+                        user_id=user_id,
+                        filename=doc_filename,
+                        file_bytes=knowledge_bytes,
+                    )
+                except Exception as idx_exc:
+                    logger.warning("Repo knowledge doc %s indexing deferred/skipped: %s", doc_id, idx_exc)
+    except Exception as exc:
+        logger.warning("Could not attach repo knowledge document to project %s: %s", project_id, exc)
+
+    return project_id, project_title, auto_created_project, doc_id, chunks_count
+
+
 def run_repository_analysis(
     repo_url: str,
     user_id: str,
@@ -67,6 +307,7 @@ def run_repository_analysis(
     branch: Optional[str] = None,
     max_files: int = 45,
     include_file_functions: bool = True,
+    auto_add_to_projects: bool = True,
 ) -> dict[str, Any]:
     """
     Execute the complete GitHub repository analysis pipeline:
@@ -183,6 +424,9 @@ def run_repository_analysis(
         "repo_url": repo_data["repo_url"],
         "project_id": project_id,
         "project_title": project_title,
+        "auto_created_project": False,
+        "indexed_document_id": None,
+        "indexed_chunks_count": 0,
         "overview": overview,
         "structure": structure,
         "code_quality": code_quality,
@@ -192,6 +436,32 @@ def run_repository_analysis(
         "ai_analysis": ai_analysis,
         "file_functions": ai_raw.get("file_functions", []),
     }
+
+    # Automatically add analyzed repository to user's projects and index context
+    # so Viva Prep, Requirement Analyzer, Paper Summarizer, and AI Mentor Chat work on it.
+    if auto_add_to_projects or project_id:
+        (
+            synced_project_id,
+            synced_project_title,
+            auto_created,
+            doc_id,
+            chunks_count,
+        ) = _sync_analysis_to_project(
+            payload=full_payload,
+            repo_data=repo_data,
+            user_id=user_id,
+            access_token=access_token,
+            existing_project_id=project_id,
+            existing_project_title=project_title,
+        )
+        if synced_project_id:
+            project_id = synced_project_id
+            project_title = synced_project_title
+            full_payload["project_id"] = synced_project_id
+            full_payload["project_title"] = synced_project_title
+            full_payload["auto_created_project"] = auto_created
+            full_payload["indexed_document_id"] = doc_id
+            full_payload["indexed_chunks_count"] = chunks_count
 
     # Attempt Supabase persistence into github_analyses
     if settings.is_supabase_configured():
