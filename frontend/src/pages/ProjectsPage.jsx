@@ -587,12 +587,18 @@ export default function ProjectsPage() {
         {/* Create Modal */}
         {showCreateModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--pm-scrim)] p-4">
-            <div className="pm-card w-full max-w-lg p-6 shadow-xl space-y-4">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Create New Project"
+              className="pm-card w-full max-w-lg p-6 shadow-xl space-y-4"
+            >
               <div className="flex items-center justify-between">
                 <h3 className="font-heading text-lg font-bold text-[var(--pm-text)]">Create New Project</h3>
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
+                  aria-label="Close create project dialog"
                   className="p-1 rounded-lg text-[var(--pm-text-muted)] hover:text-[var(--pm-text)] cursor-pointer"
                 >
                   ✕
@@ -670,12 +676,18 @@ export default function ProjectsPage() {
         {/* Edit Modal */}
         {editingProject && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--pm-scrim)] p-4">
-            <div className="pm-card w-full max-w-lg p-6 shadow-xl space-y-4">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Edit Project"
+              className="pm-card w-full max-w-lg p-6 shadow-xl space-y-4"
+            >
               <div className="flex items-center justify-between">
                 <h3 className="font-heading text-lg font-bold text-[var(--pm-text)]">Edit Project</h3>
                 <button
                   type="button"
                   onClick={() => setEditingProject(null)}
+                  aria-label="Close edit project dialog"
                   className="p-1 rounded-lg text-[var(--pm-text-muted)] hover:text-[var(--pm-text)] cursor-pointer"
                 >
                   ✕
@@ -750,7 +762,12 @@ export default function ProjectsPage() {
         {/* Delete Confirmation Modal */}
         {projectToDelete && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--pm-scrim)] p-4">
-            <div className="pm-card w-full max-w-md p-6 shadow-xl space-y-4">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Delete Project"
+              className="pm-card w-full max-w-md p-6 shadow-xl space-y-4"
+            >
               <h3 className="font-heading text-lg font-bold text-[var(--pm-text)]">Delete Project</h3>
               <p className="text-sm text-[var(--pm-text-muted)] leading-relaxed">
                 Are you sure you want to permanently delete{' '}
