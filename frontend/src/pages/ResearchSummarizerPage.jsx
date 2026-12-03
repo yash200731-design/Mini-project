@@ -191,6 +191,7 @@ ${summary.overall_summary}
 
           <div className="flex flex-wrap items-center gap-2.5">
             <select
+              aria-label="Select project for research summary"
               value={selectedProjectId}
               onChange={(e) => {
                 setSelectedProjectId(e.target.value)
@@ -207,6 +208,7 @@ ${summary.overall_summary}
             </select>
 
             <select
+              aria-label="Select document to summarize"
               value={selectedDocId}
               onChange={(e) => {
                 setSelectedDocId(e.target.value)

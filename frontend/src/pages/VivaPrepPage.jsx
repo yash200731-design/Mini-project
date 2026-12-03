@@ -144,6 +144,7 @@ export default function VivaPrepPage() {
 
           <div className="flex items-center gap-2">
             <select
+              aria-label="Select project for viva preparation"
               value={selectedProjectId}
               onChange={(e) => {
                 setSelectedProjectId(e.target.value)

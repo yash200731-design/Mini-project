@@ -148,6 +148,7 @@ ${(analysis.recommendations || []).map((r, i) => `${i + 1}. ${r}`).join('\n')}
 
           <div className="flex flex-wrap items-center gap-2.5">
             <select
+              aria-label="Select project for requirement analysis"
               value={selectedProjectId}
               onChange={(e) => {
                 setSelectedProjectId(e.target.value)
