@@ -646,6 +646,7 @@ export default function ProjectDetailPage() {
                         <button
                           type="button"
                           onClick={() => setSelectedFile(null)}
+                          aria-label="Clear selected file"
                           className="text-[var(--pm-text-muted)] hover:text-[var(--pm-text)] cursor-pointer"
                         >
                           ✕
@@ -761,7 +762,12 @@ export default function ProjectDetailPage() {
       {/* Edit Project Modal */}
       {isEditing && (
         <div className="fixed inset-0 z-50 bg-[var(--pm-scrim)] flex items-center justify-center p-4">
-          <div className="pm-card max-w-md w-full p-6 shadow-xl space-y-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Edit Project"
+            className="pm-card max-w-md w-full p-6 shadow-xl space-y-4"
+          >
             <h3 className="font-heading text-lg font-bold text-[var(--pm-text)]">Edit Project</h3>
             {editError && (
               <div className="rounded-xl border border-[var(--pm-danger-border)] bg-[var(--pm-danger-bg)] p-3 text-xs text-[var(--pm-danger-text)]">
@@ -832,7 +838,12 @@ export default function ProjectDetailPage() {
       {/* Delete Project Confirmation Modal */}
       {showDeleteConfirm && (
         <div className="fixed inset-0 z-50 bg-[var(--pm-scrim)] flex items-center justify-center p-4">
-          <div className="pm-card max-w-sm w-full p-6 shadow-xl space-y-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Delete Project"
+            className="pm-card max-w-sm w-full p-6 shadow-xl space-y-4"
+          >
             <h3 className="font-heading text-lg font-bold text-[var(--pm-text)]">Delete Project?</h3>
             <p className="text-sm text-[var(--pm-text-muted)] leading-relaxed">
               Are you sure you want to delete <strong className="text-[var(--pm-text)]">{project?.title}</strong>? All uploaded documents and files in storage will also be deleted permanently.
