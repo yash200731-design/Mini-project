@@ -726,12 +726,18 @@ export default function DashboardPage() {
         {/* Create Project Modal */}
         {showCreateModal && (
           <div className="fixed inset-0 z-50 bg-[var(--pm-scrim)] flex items-center justify-center p-4">
-            <div className="pm-card max-w-md w-full p-6 space-y-4 shadow-xl">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Create Academic Project"
+              className="pm-card max-w-md w-full p-6 space-y-4 shadow-xl"
+            >
               <div className="flex items-center justify-between">
                 <h3 className="font-heading text-lg font-bold text-[var(--pm-text)]">Create Academic Project</h3>
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
+                  aria-label="Close create project dialog"
                   className="p-1 rounded-lg text-[var(--pm-text-muted)] hover:text-[var(--pm-text)] cursor-pointer"
                 >
                   ✕
@@ -809,12 +815,18 @@ export default function DashboardPage() {
         {/* Edit Project Modal */}
         {editingProject && (
           <div className="fixed inset-0 z-50 bg-[var(--pm-scrim)] flex items-center justify-center p-4">
-            <div className="pm-card max-w-md w-full p-6 space-y-4 shadow-xl">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Edit Academic Project"
+              className="pm-card max-w-md w-full p-6 space-y-4 shadow-xl"
+            >
               <div className="flex items-center justify-between">
                 <h3 className="font-heading text-lg font-bold text-[var(--pm-text)]">Edit Academic Project</h3>
                 <button
                   type="button"
                   onClick={() => setEditingProject(null)}
+                  aria-label="Close edit project dialog"
                   className="p-1 rounded-lg text-[var(--pm-text-muted)] hover:text-[var(--pm-text)] cursor-pointer"
                 >
                   ✕
@@ -889,7 +901,12 @@ export default function DashboardPage() {
         {/* Delete Confirmation Modal */}
         {projectToDelete && (
           <div className="fixed inset-0 z-50 bg-[var(--pm-scrim)] flex items-center justify-center p-4">
-            <div className="pm-card max-w-sm w-full p-6 space-y-4 shadow-xl">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Delete Project"
+              className="pm-card max-w-sm w-full p-6 space-y-4 shadow-xl"
+            >
               <h3 className="font-heading text-lg font-bold text-[var(--pm-text)]">Delete Project</h3>
               <p className="text-sm text-[var(--pm-text-muted)] leading-relaxed">
                 Are you sure you want to delete &ldquo;{projectToDelete.title}&rdquo;? All uploaded documents and AI chats will be removed.
