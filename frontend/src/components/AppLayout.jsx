@@ -160,9 +160,11 @@ export default function AppLayout({ children, activeProjectId = null, activeProj
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle navigation menu"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="sidebar-navigation"
             className="p-2 rounded-xl text-[var(--pm-text)] hover:bg-[var(--pm-rose-hover)] transition-colors cursor-pointer"
           >
-            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               {mobileMenuOpen ? (
                 <path d="M18 6L6 18M6 6l12 12" />
               ) : (
@@ -175,6 +177,7 @@ export default function AppLayout({ children, activeProjectId = null, activeProj
 
       {/* Dusty Rose Sidebar Navigation (20% Surface) */}
       <aside
+        id="sidebar-navigation"
         className={`${
           mobileMenuOpen ? 'flex' : 'hidden'
         } md:flex md:sticky md:top-0 md:h-screen w-full md:w-68 shrink-0 bg-[var(--pm-rose)] border-b md:border-b-0 md:border-r border-[var(--pm-rose-border)] flex-col justify-between p-4 sm:p-5 z-30 overflow-y-auto`}
