@@ -92,6 +92,7 @@
     font-family: var(--font-sans);
     background-color: var(--pm-bg);
     color: var(--pm-text);
+    scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -105,6 +106,14 @@
   h1, h2, h3, h4, .font-heading {
     font-family: var(--font-heading);
     letter-spacing: -0.02em;
+  }
+
+  /* Accessible keyboard focus outline across interactive controls */
+  a:focus-visible,
+  button:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--pm-accent);
+    outline-offset: 2px;
   }
 
   ::selection {
