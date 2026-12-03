@@ -3,31 +3,12 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import AppLayout from '../components/AppLayout'
 import { useAuth } from '../context/useAuth'
 import { apiClient } from '../lib/api'
+import { formatDescriptionWithTechStack, parseDescriptionAndTechStack } from '../lib/projectHelpers'
 import { supabase } from '../lib/supabase'
 import ProjectChatbot from '../components/ProjectChatbot'
 
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024 // 10 MB
 const ALLOWED_EXTENSIONS = ['.pdf', '.docx', '.txt']
-
-function formatDescriptionWithTechStack(description, techStack) {
-  const cleanDesc = description ? description.trim() : ''
-  const cleanTech = techStack ? techStack.trim() : ''
-  if (!cleanTech) return cleanDesc || null
-  const tag = `[Tech Stack: ${cleanTech}]`
-  return cleanDesc ? `${cleanDesc}\n\n${tag}` : tag
-}
-
-function parseDescriptionAndTechStack(rawDescription) {
-  if (!rawDescription) return { description: '', tech_stack: null }
-  const regex = /\[Tech Stack:\s*(.*?)\]$/s
-  const match = rawDescription.match(regex)
-  if (match) {
-    const techStack = match[1].trim()
-    const description = rawDescription.replace(regex, '').trim()
-    return { description, tech_stack: techStack || null }
-  }
-  return { description: rawDescription.trim(), tech_stack: null }
-}
 
 export default function ProjectDetailPage() {
   const { projectId } = useParams()
